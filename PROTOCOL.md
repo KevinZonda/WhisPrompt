@@ -110,21 +110,31 @@ reply = bytes(dev.get_feature_report(0x03, 64))
 回复头会回显 bytes 0..6，包括 transaction sequence。已验证布局：
 
 ```text
-byte 7      status/result class；0 在成功读取中常见
+byte 7      status/result class；0 = 成功
 byte 8      payload length
 bytes 9..   payload
 ```
+
+**以下约束由 WhisPrompt.exe 0.9.17 回复校验器反汇编钉死**（非经验猜测）：
+
+- byte7 status 合法范围 **0..8**（枚举；校验器 `cmp byte7, 9; jae error`）。
+  实测观察：0=成功；1=操作不支持（op4/5/6 即返回 1）；2/3=payload 格式错误的不同类别。
+- byte8 length **必须 ≤ 9**，即 payload 最多 9 字节。
+- payload 之后的 padding 字节**必须全零**，否则 reply_padding 校验错误。
+- 回复头 bytes 1..6 必须与请求一致（version/op/resource/selector/sequence 回显），内部枚举按 0-based 存储、线上为 1-based。
 
 注意：部分初始化命令是异步的，匹配回复可能延迟出现，甚至没有即时匹配回复。不能把所有初始化写包当作严格同步 RPC。
 
 已验证例子：firmware version 请求
 
 ```text
-request  03020201020001000000000000000000000000
+request  03020201020000000000000000000000000000
 reply    03020201020001000600302e352e3133000000
 ```
 
-解释：status=0，length=6，payload ASCII `0.13`。
+解释：status=0，length=6，payload ASCII `0.5.13`。（注：示例帧中 bytes5-6 为 sequence 占位。）
+
+**固件版本/特性协商根本不在 HID 层**：客户端二进制字符串证据（`verified running dongle firmware version`、`serial_reply_malformed`）表明固件版本通过 CDC 串口验证；double-click-switch、silent-wake、voice-sleep-inhibit 等特性开关是按版本号比较解锁的。这解释了为什么官方客户端 HID 抓包里没有任何特性协商写包。
 
 ### 4.3 输入报告 0x03：周期遥测
 
@@ -139,13 +149,15 @@ bytes 13..16 little-endian u32 wireless sequence/timestamp-like counter
 bytes 17..18 event-specific/tail bytes; not CRC16 for common CRC variants
 ```
 
-已确认 type：
+已确认 type（**穷举**：客户端输入校验器只接受这三种，其余即 malformed notify）：
 
 | type | 含义 | 证据 |
 |---|---|---|
-| `0x01` | IMU/direction telemetry | 官方客户端日志 |
-| `0x08` | battery telemetry | 官方客户端日志 |
-| `0x09` | link telemetry | 官方客户端日志 |
+| `0x01` | IMU/direction telemetry | 官方客户端日志 + 反汇编校验器分支 |
+| `0x08` | battery telemetry | 官方客户端日志 + 反汇编校验器分支 |
+| `0x09` | link telemetry | 官方客户端日志 + 反汇编校验器分支 |
+
+反汇编钉死的帧校验约束：byte1 必须=2，byte3（declared length）必须=5，**byte7 与 byte9 必须为 0**（byte9 即 payload p1，是保留字节）。
 
 Payload 目前只部分解码：
 
@@ -180,6 +192,13 @@ bytes 13..16 often wireless sequence/timestamp copied from telemetry; sometimes 
 bytes 17..18 extra event data/tail, unknown
 ```
 
+**反汇编钉死的校验约束**（WhisPrompt.exe 输入校验器）：
+
+- 帧长接受 **13 字节或 19 字节**两种（13 字节帧无 wireless_sequence/tail 字段）。
+- byte2 source 必须 **≤ 3**。
+- byte3 kind 合法范围 **1..5**（`(kind-1) < 5`）。
+- byte12 flags 必须 ≤ 1；且对 kind 1/2/3/5 **flags 必须为 0**（位掩码 0x17）——只有 kind=4（release）允许 flags=1，可能是合成抬起（租约失效/清理按住键路径有对应日志 `treating held keys as released`）。
+
 `device_ms` 差值与真实按下时长吻合。事件计数器单调递增。
 
 输入 source 强推断：
@@ -191,63 +210,50 @@ bytes 17..18 extra event data/tail, unknown
 | 2 | `btn_c` | Button A（拇指） | F17 |
 | 3 | `w` | 滚轮 | F20 |
 
-Kind 语义仍未完全解码。已观察：
+**Kind 语义**（范围已由反汇编钉死；名称为受控按键实验 + 官方客户端语音日志时间线交叉验证的强推断）：
 
-- 一次独立验证中，物理 A 按下产生 `kind=5`，松开产生 `kind=1`。
-- 官方客户端会话中还观察到 `kind=3`、`kind=4`，可能和 click/double-click/long-press 状态机有关。
-- 替代客户端应保留 raw kind，不应只硬编码成单一 click。
+| kind | 含义 | 证据 |
+|---:|---|---|
+| 5 | 按下沿（press down，即时） | 每轮按键第一个事件 |
+| 4 | 抬起沿（release，即时） | 与语音捕获 draining 时刻精确对齐（±0.1s） |
+| 1 | 单击提交 | 单独快敲后 ~500ms 出现（等待窗口过期） |
+| 2 | 双击 | 仅在双击轮次出现 |
+| 3 | 长按阈值 | 按住不放时固定 ~360-390ms 触发 |
 
-## 5. 官方客户端初始化写包（动态捕获，语义部分未知）
+观察模型：按下先发 kind5，随后按手势分类发恰好一个 kind1/2/3；抬起发 kind4。替代客户端应保留 raw kind，不应只硬编码成单一 click。
 
-`whisprompt_proto.py` 中的 `INIT_WRITE_SEQUENCE` 和 `INIT_WRITE_DELAYS` 是按官方客户端在实际连接时捕获的 31 条写包及间隔复制的。关键帧如下；bytes 5..6 是示例中的 0，需要替换成递增 transaction sequence。
+### 4.5 输入报告 0x02：8 字节状态帧
 
-<details>
-<summary>31 条初始化帧和写后延迟</summary>
+反汇编钉死：report 2 是 **8 字节**帧。校验规则：byte1 掩码 0x1f 位必须为 0；bytes 2..7 全零为干净帧。客户端解析为一个布尔量（全零标志）。用途待确认，可能是 dongle 侧心跳/就绪指示。
+
+## 5. 官方客户端初始化写包（已钉死，2026-12-25 修正）
+
+**重要更正**：早期版本此节包含 31 条写包，其中混入了伪影。frida 对两个完整官方客户端会话的全程抓包（`captures/frida-full-reinit.jsonl`，WriteFile/ReadFile/overlapped/DeviceIoControl/HidD 全覆盖）证明：
+
+1. 真实初始化只有 **22 条写包**，结构如下。
+2. 序列中偶发出现的 op3 写包**不是初始化的一部分**——它们在不同会话中位置不一致，是异步 execute 类操作（马达/反馈）。
+3. op4/op5/op6 和 selector-9 写包**官方客户端从来没发过**——它们源自早期手动探测误录。op4 回复 status=1 就是因为操作不支持。已从 `INIT_WRITE_SEQUENCE` 删除。
+
+真实初始化结构（bytes 5..6 为递增 transaction sequence）：
 
 ```text
- 0 03020201020000000000000000000000000000 delay=0.060
- 1 03020102020000000200010000000000000000 delay=0.113
- 2 03020201010000000200020100000000000000 delay=0.262
- 3 03020201010000000200020200000000000000 delay=0.016
- 4 03020201010000000200020300000000000000 delay=0.012
- 5 03020201030000000100020000000000000000 delay=0.018
- 6 03020201040000000100020000000000000000 delay=0.046
- 7 03020201010000000200030100000000000000 delay=0.016
- 8 03020201010000000200030200000000000000 delay=0.015
- 9 03020201010000000200030300000000000000 delay=0.015
-10 03020201030000000100030000000000000000 delay=0.015
-11 03020201040000000100030000000000000000 delay=0.046
-12 03020201010000000200010100000000000000 delay=0.015
-13 03020201010000000200010200000000000000 delay=0.016
-14 03020201010000000200010300000000000000 delay=0.015
-15 03020201030000000100010000000000000000 delay=0.016
-16 03020201040000000100010000000000000000 delay=0.045
-17 03020201010000000200000100000000000000 delay=0.015
-18 03020201010000000200000200000000000000 delay=0.016
-19 03020201010000000200000300000000000000 delay=0.016
-20 03020201030000000100000000000000000000 delay=0.015
-21 03020201040000000100000000000000000000 delay=0.036
-22 03020101090000000100000000000000000000 delay=0.088
-23 03020401010000000000000000000000000000 delay=1.307
-24 03020101090000000100080000000000000000 delay=0.170
-25 03020301010000000000000000000000000000 delay=0.016
-26 03020101090000000100100000000000000000 delay=0.093
-27 03020301020000000000000000000000000000 delay=0.015
-28 03020101090000000100180000000000000000 delay=0.172
-29 03020401020000000000000000000000000000 delay=0.141
-30 03020501010000000000000000000000000000 delay=0.000
+op2 res1 sel2 payload=全零          会话/事务开始
+op1 res2 sel2 payload=0002 0001     租约获取（注意与续期 payload 0001 0001 不同）
+然后按 btn2 → btn3 → btn1 → btn0 顺序，每个按键 5 条：
+  op2 res1 sel1 payload=00 02 00 <btn> 01   单击模式写
+  op2 res1 sel1 payload=00 02 00 <btn> 02   双击模式写
+  op2 res1 sel1 payload=00 02 00 <btn> 03   三击模式写
+  op2 res1 sel3 payload=00 01 00 <btn>      per-button 标志写（客户端日志指向 immediate_response）
+  op2 res1 sel4 payload=00 01 00 <btn>      per-button 标志写（客户端日志指向 double_click_wait）
 ```
-</details>
 
-重要证据和限制：
+payload 字节语义仍未完全解码：raw_hid 传输模式下内容几乎全零（无键码），`02`/`01` 可能是动作类型或计数。写后客户端有 readback 校验（`keymap reply is for another button or mode` 错误串、`read back immediate response X after writing Y` 日志）。
 
-- 一次独立实验中，精确重放该序列后捕获到了 report-ID-4 按键事件，证据：`captures/exact-replay-keytest.jsonl`。
-- 后续重复实验不稳定，因此 **不能把这段序列当作已完全证明充分**。
-- 初始化会短暂干扰无线遥测；`wireless_sequence` 可能冻结一段时间。
-- 手持端必须先开机并尽量处于活跃链路状态。串口 `KEEPALIVE ON` 有助于避免 90 秒休眠，但不能替代理解 HID lease。
-- 独立初始化/按键激活仍是本项目最大的未完全解决点。
+**充分性已实验证明**：2026-12-25 决定性测试（`captures/decisive-test2-ourinit.jsonl`）——官方客户端完全关闭、独立 Python 进程仅重放这 22 条初始化 + 20 秒租约续期，成功收到 report-4 按键事件且遥测稳定 100 秒。早期实验不稳定的主因是：(a) 伪命令干扰，(b) 手持端 RF 链路休眠（dongle 日志 `RF link=DOWN state=NO_LINK`），并非缺失初始化步骤。
 
-## 6. HID keepalive/lease（已确认存在，细节部分未知）
+前置条件：手持端开机且 RF 链路在线（dongle 串口日志可见 `link=UP`）。串口 `KEEPALIVE ON` 有助于避免休眠。
+
+## 6. HID keepalive/lease（已确认，payload 已验证）
 
 官方客户端周期性 HID 写包约每 20 秒一次：
 
@@ -273,7 +279,7 @@ op=1 resource=2 selector=2 payload=000100010000000000000000
 status=0 length=5 payload=00018f5f01
 ```
 
-解释强推断：
+解释（2026-12-25 实测验证——独立读 op1 res1 sel2 全零 payload 返回 `0001755e01`，即 remaining_ms=89205，与官方客户端刚续期的时间吻合）：
 
 ```text
 payload[0]    source/padding = 0
@@ -334,9 +340,17 @@ daemon 当前做了这些事：
 
 ## 9. 仍未知/不建议写成事实的内容
 
-1. operation/resource/selector 的完整枚举语义。二进制字符串暗示存在 `keymap wheel touchpad motor display read write execute`、double-click、immediate-response、silent-wake、voice-sleep-inhibit 等项，但具体 byte 映射未完全证明。
-2. report 3/4 尾部 bytes 17..18。常见 CRC16 变体不匹配。
-3. key event kind 1/3/4/5 的完整状态机。
-4. link payload 的准确 RSSI/quality scaling。
-5. 初始化重放为何有时成功、有时只留下冻结/停滞的无线遥测。
+1. operation/resource/selector 的完整枚举语义。二进制字符串暗示存在 `keymap wheel touchpad motor display` 资源和 `read write execute` 动词（op1/2/3 与 read/write/execute 的对应关系为强推断），但除 keymap 外的资源 byte 映射未证明。
+2. keymap 写 payload 的字节级语义（`00 02 00 <btn> <mode>` 中 byte0/byte1 的确切含义；sel3/sel4 写 payload 的取值编码）。
+3. report 3/4 尾部 bytes 17..18。常见 CRC16 变体不匹配。
+4. reply status 枚举 1..8 各自的确切名称（实测：1=操作不支持，2/3=payload 格式错误的不同类别）。
+5. link payload 的准确 RSSI/quality scaling。
 6. 手持机 ↔ dongle 私有无线链路帧格式。替代 PC 客户端通常不需要它。
+
+## 10. 逆向方法论备注（2026-12-25）
+
+字节级钉死来源于 WhisPrompt.exe 0.9.17（Tauri/Rust 原生二进制）静态反汇编：
+Rust panic Location 结构（文件路径+行列）定位 `src-tauri\src\device_protocol\v2.rs`、
+`commands\scepter_key*.rs`、`commands\device_io.rs` 模块函数，capstone 线性反汇编人工判读。
+关键函数：输入报告校验器（report2/3/4 帧约束）、feature reply 校验器（status/length/padding 约束）、
+固件版本字符串校验器。工具脚本：`xref_hunter.py`、`disasm_func.py`。

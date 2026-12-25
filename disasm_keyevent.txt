@@ -1,0 +1,370 @@
+func 141344ad0 size 1575
+  141344ad0: push       rsi
+  141344ad1: sub        rsp, 0x90
+  141344ad8: test       r8, r8
+  141344adb: je         0x141344eec
+  141344ae1: mov        r9, rdx
+  141344ae4: movzx      eax, byte ptr [rdx]
+  141344ae7: cmp        eax, 2
+  141344aea: je         0x141344b7a
+  141344af0: cmp        eax, 3
+  141344af3: je         0x141344b3a
+  141344af5: cmp        eax, 4
+  141344af8: jne        0x141344eec
+  141344afe: cmp        r8, 0xd
+  141344b02: je         0x141344b0e
+  141344b04: cmp        r8, 0x13
+  141344b08: jne        0x141344bea
+  141344b0e: cmp        byte ptr [r9 + 1], 2
+  141344b13: jne        0x141344b22
+  141344b15: movzx      eax, byte ptr [r9 + 2]
+  141344b1a: cmp        al, 3
+  141344b1c: jbe        0x141344c47
+  141344b22: mov        rsi, rcx
+  141344b25: mov        qword ptr [rsp + 0x20], 0xd
+  141344b2e: lea        rdx, [rip + 0x1fa9500] ; -> 1432ee035 "key_event_headerkey_event_length"
+  141344b35: jmp        0x141344bf9
+  141344b3a: cmp        r8, 0x13
+  141344b3e: jne        0x141344bc4
+  141344b44: cmp        byte ptr [r9 + 1], 2
+  141344b49: jne        0x141344bc4
+  141344b4b: cmp        byte ptr [r9 + 3], 5
+  141344b50: jne        0x141344c97
+  141344b56: cmp        byte ptr [r9 + 7], 0
+  141344b5b: jne        0x141344b68
+  141344b5d: cmp        byte ptr [r9 + 9], 0
+  141344b62: je         0x141344d58
+  141344b68: mov        qword ptr [rsp + 0x20], 0x13
+  141344b71: lea        rdx, [rip + 0x1fa953b] ; -> 1432ee0b3 "notify_fieldsnotify_operationnotify_headerreceiver version"
+  141344b78: jmp        0x141344bd0
+  141344b7a: cmp        r8, 8
+  141344b7e: jne        0x141344eec
+  141344b84: mov        al, 1
+  141344b86: test       byte ptr [r9 + 1], 0x1f
+  141344b8b: jne        0x141344bb8
+  141344b8d: cmp        byte ptr [r9 + 2], 0
+  141344b92: jne        0x141344bb8
+  141344b94: cmp        byte ptr [r9 + 3], 0
+  141344b99: jne        0x141344bb8
+  141344b9b: cmp        byte ptr [r9 + 4], 0
+  141344ba0: jne        0x141344bb8
+  141344ba2: cmp        byte ptr [r9 + 5], 0
+  141344ba7: jne        0x141344bb8
+  141344ba9: cmp        byte ptr [r9 + 6], 0
+  141344bae: jne        0x141344bb8
+  141344bb0: cmp        byte ptr [r9 + 7], 0
+  141344bb5: setne      al
+  141344bb8: mov        byte ptr [rcx + 8], 4
+  141344bbc: mov        byte ptr [rcx + 9], al
+  141344bbf: jmp        0x141344ef0
+  141344bc4: mov        qword ptr [rsp + 0x20], r8
+  141344bc9: lea        rdx, [rip + 0x1fa9500] ; -> 1432ee0d0 "notify_headerreceiver version"
+  141344bd0: mov        r8d, 0xd
+  141344bd6: mov        rsi, rcx
+  141344bd9: call       0x1413443d0
+  141344bde: mov        rax, rsi
+  141344be1: add        rsp, 0x90
+  141344be8: pop        rsi
+  141344be9: ret        
+  141344bea: mov        rsi, rcx
+  141344bed: mov        qword ptr [rsp + 0x20], r8
+  141344bf2: lea        rdx, [rip + 0x1fa944c] ; -> 1432ee045 "key_event_length"
+  141344bf9: lea        rcx, [rsp + 0x30]
+  141344bfe: mov        r8d, 0x10
+  141344c04: call       0x1413443d0
+  141344c09: mov        rax, qword ptr [rsp + 0x30]
+  141344c0e: mov        rcx, rsi
+  141344c11: neg        rax
+  141344c14: jno        0x141344d12
+  141344c1a: mov        eax, dword ptr [rsp + 0x40]
+  141344c1e: mov        dword ptr [rsp + 0x6b], eax
+  141344c22: mov        rax, qword ptr [rsp + 0x38]
+  141344c27: mov        qword ptr [rsp + 0x63], rax
+  141344c2c: mov        byte ptr [rcx + 8], 7
+  141344c30: mov        rax, qword ptr [rsp + 0x60]
+  141344c35: mov        rdx, qword ptr [rsp + 0x67]
+  141344c3a: mov        qword ptr [rcx + 9], rax
+  141344c3e: mov        qword ptr [rcx + 0x10], rdx
+  141344c42: jmp        0x141344ef0
+  141344c47: mov        rsi, rcx
+  141344c4a: movzx      ecx, byte ptr [r9 + 3]
+  141344c4f: dec        cl
+  141344c51: cmp        cl, 5
+  141344c54: jae        0x141344cb2
+  141344c56: mov        r8b, 0x17
+  141344c59: shr        r8b, cl
+  141344c5c: movzx      edx, byte ptr [r9 + 0xc]
+  141344c61: test       dl, dl
+  141344c63: setne      r10b
+  141344c67: cmp        dl, 1
+  141344c6a: ja         0x141344d38
+  141344c70: and        r10b, r8b
+  141344c73: jne        0x141344d38
+  141344c79: cmp        dl, 1
+  141344c7c: mov        rdx, qword ptr [r9 + 4]
+  141344c80: mov        qword ptr [rsp + 0x38], rdx
+  141344c85: mov        byte ptr [rsp + 0x40], al
+  141344c89: mov        byte ptr [rsp + 0x41], cl
+  141344c8d: sete       byte ptr [rsp + 0x42]
+  141344c92: mov        rcx, rsi
+  141344c95: jmp        0x141344c1a
+  141344c97: mov        qword ptr [rsp + 0x20], 0x13
+  141344ca0: lea        rdx, [rip + 0x1fa9419] ; -> 1432ee0c0 "notify_operationnotify_headerreceiver version"
+  141344ca7: mov        r8d, 0x10
+  141344cad: jmp        0x141344bd6
+  141344cb2: mov        qword ptr [rsp + 0x20], 0xd
+  141344cbb: lea        rdx, [rip + 0x1fa9365] ; -> 1432ee027 "key_event_kindkey_event_headerkey_event_length"
+  141344cc2: lea        rcx, [rsp + 0x60]
+  141344cc7: mov        r8d, 0xe
+  141344ccd: call       0x1413443d0
+  141344cd2: mov        rax, qword ptr [rsp + 0x60]
+  141344cd7: movzx      ecx, byte ptr [rsp + 0x68]
+  141344cdc: movups     xmm0, xmmword ptr [rsp + 0x69]
+  141344ce1: movups     xmmword ptr [rsp + 0x39], xmm0
+  141344ce6: movups     xmm0, xmmword ptr [rsp + 0x79]
+  141344ceb: movups     xmmword ptr [rsp + 0x49], xmm0
+  141344cf0: mov        rdx, qword ptr [rsp + 0x88]
+  141344cf8: mov        qword ptr [rsp + 0x58], rdx
+  141344cfd: mov        qword ptr [rsp + 0x30], rax
+  141344d02: mov        byte ptr [rsp + 0x38], cl
+  141344d06: mov        rcx, rsi
+  141344d09: neg        rax
+  141344d0c: jo         0x141344c1a
+  141344d12: movups     xmm0, xmmword ptr [rsp + 0x30]
+  141344d17: movups     xmm1, xmmword ptr [rsp + 0x40]
+  141344d1c: movups     xmm2, xmmword ptr [rsp + 0x50]
+  141344d21: movups     xmmword ptr [rcx + 0x20], xmm2
+  141344d25: movups     xmmword ptr [rcx + 0x10], xmm1
+  141344d29: movups     xmmword ptr [rcx], xmm0
+  141344d2c: mov        rax, rcx
+  141344d2f: add        rsp, 0x90
+  141344d36: pop        rsi
+  141344d37: ret        
+  141344d38: mov        qword ptr [rsp + 0x20], 0xd
+  141344d41: lea        rdx, [rip + 0x1fa92d0] ; -> 1432ee018 "key_event_flagskey_event_kindkey_event_headerkey_event_length"
+  141344d48: lea        rcx, [rsp + 0x30]
+  141344d4d: mov        r8d, 0xf
+  141344d53: jmp        0x141344c04
+  141344d58: movzx      eax, byte ptr [r9 + 5]
+  141344d5d: mov        dl, 1
+  141344d5f: test       ax, ax
+  141344d62: jne        0x141344d6c
+  141344d64: cmp        byte ptr [r9 + 6], 0
+  141344d69: setne      dl
+  141344d6c: movzx      r11d, byte ptr [r9 + 4]
+  141344d71: movzx      r8d, byte ptr [r9 + 8]
+  141344d76: movzx      esi, byte ptr [r9 + 2]
+  141344d7b: movzx      r10d, r11b
+  141344d7f: cmp        esi, 1
+  141344d82: je         0x141344e7d
+  141344d88: cmp        esi, 8
+  141344d8b: je         0x141344e21
+  141344d91: cmp        esi, 9
+  141344d94: jne        0x141344eec
+  141344d9a: cmp        r11b, 1
+  141344d9e: je         0x141344f09
+  141344da4: cmp        r10d, 2
+  141344da8: jne        0x141344eec
+  141344dae: cmp        r8b, 1
+  141344db2: sete       r8b
+  141344db6: test       dl, r8b
+  141344db9: je         0x141344e06
+  141344dbb: movzx      edx, byte ptr [r9 + 0xa]
+  141344dc0: lea        r8d, [rdx - 1]
+  141344dc4: cmp        r8b, 1
+  141344dc8: ja         0x141344e06
+  141344dca: cmp        byte ptr [r9 + 0xb], 0
+  141344dcf: jne        0x141344e06
+  141344dd1: cmp        byte ptr [r9 + 0xc], 0
+  141344dd6: jne        0x141344e06
+  141344dd8: cmp        byte ptr [r9 + 0xd], 0
+  141344ddd: jne        0x141344e06
+  141344ddf: cmp        byte ptr [r9 + 0xe], 0
+  141344de4: jne        0x141344e06
+  141344de6: cmp        byte ptr [r9 + 0xf], 0
+  141344deb: jne        0x141344e06
+  141344ded: cmp        byte ptr [r9 + 0x10], 0
+  141344df2: jne        0x141344e06
+  141344df4: cmp        byte ptr [r9 + 0x11], 0
+  141344df9: jne        0x141344e06
+  141344dfb: cmp        byte ptr [r9 + 0x12], 0
+  141344e00: je         0x1413450c5
+  141344e06: mov        qword ptr [rsp + 0x20], 0x13
+  141344e0f: lea        rdx, [rip + 0x1fa886c] ; -> 1432ed682 "imu_activitybootgoing_downreason_value"
+  141344e16: mov        r8d, 0xc
+  141344e1c: jmp        0x141344bd6
+  141344e21: cmp        r11b, 1
+  141344e25: jne        0x141344eec
+  141344e2b: movzx      eax, byte ptr [r9 + 0xa]
+  141344e30: cmp        r8b, 9
+  141344e34: setne      r8b
+  141344e38: cmp        al, 4
+  141344e3a: setae      r10b
+  141344e3e: or         r10b, r8b
+  141344e41: or         dl, r10b
+  141344e44: cmp        dl, 1
+  141344e47: je         0x141344e62
+  141344e49: movzx      edx, byte ptr [r9 + 0xb]
+  141344e4e: cmp        dl, 0x64
+  141344e51: ja         0x141344e62
+  141344e53: movzx      r8d, byte ptr [r9 + 0xc]
+  141344e58: cmp        r8b, 1
+  141344e5c: jbe        0x141345031
+  141344e62: mov        qword ptr [rsp + 0x20], 0x13
+  141344e6b: lea        rdx, [rip + 0x1fa863a] ; -> 1432ed4ac "batteryimu_directionreceiver.telemetry.summaryreceived_countsuppressed"
+  141344e72: mov        r8d, 7
+  141344e78: jmp        0x141344bd6
+  141344e7d: cmp        r10d, 1
+  141344e81: je         0x141344fab
+  141344e87: cmp        r10d, 5
+  141344e8b: je         0x141344f46
+  141344e91: cmp        r10d, 6
+  141344e95: jne        0x141344eec
+  141344e97: cmp        r8b, 9
+  141344e9b: sete       al
+  141344e9e: test       dl, al
+  141344ea0: je         0x141345016
+  141344ea6: mov        eax, dword ptr [r9 + 0xd]
+  141344eaa: test       eax, eax
+  141344eac: je         0x141345016
+  141344eb2: cmp        byte ptr [r9 + 0xa], 1
+  141344eb7: jne        0x141345016
+  141344ebd: movzx      edx, byte ptr [r9 + 0xb]
+  141344ec2: movzx      r8d, byte ptr [r9 + 0xc]
+  141344ec7: movzx      r9d, word ptr [r9 + 0x11]
+  141344ecc: imul       r9d, r9d, 0x64
+  141344ed0: cmp        r8b, 0xff
+  141344ed4: mov        byte ptr [rcx + 8], 6
+  141344ed8: mov        dword ptr [rcx + 0xc], eax
+  141344edb: mov        dword ptr [rcx + 0x10], r9d
+  141344edf: mov        byte ptr [rcx + 0x14], dl
+  141344ee2: setne      byte ptr [rcx + 0x15]
+  141344ee6: mov        byte ptr [rcx + 0x16], r8b
+  141344eea: jmp        0x141344ef0
+  141344eec: mov        byte ptr [rcx + 8], 8
+  141344ef0: movabs     rax, 0x8000000000000000
+  141344efa: mov        qword ptr [rcx], rax
+  141344efd: mov        rax, rcx
+  141344f00: add        rsp, 0x90
+  141344f07: pop        rsi
+  141344f08: ret        
+  141344f09: cmp        r8b, 9
+  141344f0d: setne      al
+  141344f10: or         dl, al
+  141344f12: jne        0x141344f2b
+  141344f14: movzx      edx, byte ptr [r9 + 0xa]
+  141344f19: cmp        dl, 1
+  141344f1c: ja         0x141344f2b
+  141344f1e: movzx      eax, byte ptr [r9 + 0xb]
+  141344f23: cmp        al, 4
+  141344f25: jbe        0x141345076
+  141344f2b: mov        qword ptr [rsp + 0x20], 0x13
+  141344f34: lea        rdx, [rip + 0x1fa9175] ; -> 1432ee0b0 "imunotify_fieldsnotify_operationnotify_headerreceiver version"
+  141344f3b: mov        r8d, 3
+  141344f41: jmp        0x141344bd6
+  141344f46: cmp        r8b, 1
+  141344f4a: setne      al
+  141344f4d: xor        dl, 1
+  141344f50: or         dl, al
+  141344f52: jne        0x141344f90
+  141344f54: cmp        byte ptr [r9 + 0xb], 0
+  141344f59: jne        0x141344f90
+  141344f5b: cmp        byte ptr [r9 + 0xc], 0
+  141344f60: jne        0x141344f90
+  141344f62: cmp        byte ptr [r9 + 0xd], 0
+  141344f67: jne        0x141344f90
+  141344f69: cmp        byte ptr [r9 + 0xe], 0
+  141344f6e: jne        0x141344f90
+  141344f70: cmp        byte ptr [r9 + 0xf], 0
+  141344f75: jne        0x141344f90
+  141344f77: cmp        byte ptr [r9 + 0x10], 0
+  141344f7c: jne        0x141344f90
+  141344f7e: cmp        byte ptr [r9 + 0x11], 0
+  141344f83: jne        0x141344f90
+  141344f85: cmp        byte ptr [r9 + 0x12], 0
+  141344f8a: je         0x1413450b4
+  141344f90: mov        qword ptr [rsp + 0x20], 0x13
+  141344f99: lea        rdx, [rip + 0x1fa86f2] ; -> 1432ed692 "going_downreason_value"
+  141344fa0: mov        r8d, 0xa
+  141344fa6: jmp        0x141344bd6
+  141344fab: cmp        r8b, 1
+  141344faf: setne      al
+  141344fb2: or         dl, al
+  141344fb4: jne        0x141344ffb
+  141344fb6: movzx      eax, byte ptr [r9 + 0xa]
+  141344fbb: cmp        al, 1
+  141344fbd: ja         0x141344ffb
+  141344fbf: cmp        byte ptr [r9 + 0xb], 0
+  141344fc4: jne        0x141344ffb
+  141344fc6: cmp        byte ptr [r9 + 0xc], 0
+  141344fcb: jne        0x141344ffb
+  141344fcd: cmp        byte ptr [r9 + 0xd], 0
+  141344fd2: jne        0x141344ffb
+  141344fd4: cmp        byte ptr [r9 + 0xe], 0
+  141344fd9: jne        0x141344ffb
+  141344fdb: cmp        byte ptr [r9 + 0xf], 0
+  141344fe0: jne        0x141344ffb
+  141344fe2: cmp        byte ptr [r9 + 0x10], 0
+  141344fe7: jne        0x141344ffb
+  141344fe9: cmp        byte ptr [r9 + 0x11], 0
+  141344fee: jne        0x141344ffb
+  141344ff0: cmp        byte ptr [r9 + 0x12], 0
+  141344ff5: je         0x1413450e8
+  141344ffb: mov        qword ptr [rsp + 0x20], 0x13
+  141345004: lea        rdx, [rip + 0x1fa9095] ; -> 1432ee0a0 "link_statebootedimunotify_fieldsnotify_operationnotify_headerreceiver "
+  14134500b: mov        r8d, 0xa
+  141345011: jmp        0x141344bd6
+  141345016: mov        qword ptr [rsp + 0x20], 0x13
+  14134501f: lea        rdx, [rip + 0x1fa9084] ; -> 1432ee0aa "bootedimunotify_fieldsnotify_operationnotify_headerreceiver version"
+  141345026: mov        r8d, 6
+  14134502c: jmp        0x141344bd6
+  141345031: movzx      r10d, word ptr [r9 + 0x11]
+  141345036: mov        r11d, eax
+  141345039: and        r11b, 1
+  14134503d: xor        esi, esi
+  14134503f: cmp        r10w, -1
+  141345044: setne      sil
+  141345048: cmp        al, 2
+  14134504a: mov        eax, dword ptr [r9 + 0xd]
+  14134504e: setae      byte ptr [rcx + 0x15]
+  141345052: cmp        r8b, 1
+  141345056: mov        byte ptr [rcx + 8], 1
+  14134505a: mov        word ptr [rcx + 0xc], si
+  14134505e: mov        word ptr [rcx + 0xe], r10w
+  141345063: mov        dword ptr [rcx + 0x10], eax
+  141345066: mov        byte ptr [rcx + 0x14], r11b
+  14134506a: sete       byte ptr [rcx + 0x16]
+  14134506e: mov        byte ptr [rcx + 0x17], dl
+  141345071: jmp        0x141344ef0
+  141345076: movzx      r8d, word ptr [r9 + 0x11]
+  14134507b: xor        r10d, r10d
+  14134507e: cmp        r8w, -1
+  141345083: setne      r10b
+  141345087: cmp        dl, 1
+  14134508a: movzx      edx, byte ptr [r9 + 0xc]
+  14134508f: mov        r9d, dword ptr [r9 + 0xd]
+  141345093: mov        byte ptr [rcx + 8], 2
+  141345097: mov        word ptr [rcx + 0xc], r10w
+  14134509c: mov        word ptr [rcx + 0xe], r8w
+  1413450a1: mov        dword ptr [rcx + 0x10], r9d
+  1413450a5: sete       byte ptr [rcx + 0x14]
+  1413450a9: mov        byte ptr [rcx + 0x15], al
+  1413450ac: mov        byte ptr [rcx + 0x16], dl
+  1413450af: jmp        0x141344ef0
+  1413450b4: movzx      eax, byte ptr [r9 + 0xa]
+  1413450b9: mov        byte ptr [rcx + 8], 5
+  1413450bd: mov        byte ptr [rcx + 9], al
+  1413450c0: jmp        0x141344ef0
+  1413450c5: movzx      r8d, byte ptr [r9 + 6]
+  1413450ca: shl        r8d, 8
+  1413450ce: movzx      eax, ax
+  1413450d1: or         eax, r8d
+  1413450d4: cmp        dl, 1
+  1413450d7: mov        byte ptr [rcx + 8], 3
+  1413450db: sete       byte ptr [rcx + 9]
+  1413450df: mov        word ptr [rcx + 0xa], ax
+  1413450e3: jmp        0x141344ef0
+  1413450e8: cmp        al, 1
+  1413450ea: mov        byte ptr [rcx + 8], 0
+  1413450ee: sete       byte ptr [rcx + 9]
+  1413450f2: jmp        0x141344ef0

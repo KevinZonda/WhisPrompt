@@ -28,7 +28,26 @@ SOURCE_NAMES = {
     3: "wheel/internal3 (F20) [inferred]",
 }
 
+# Key-event kind semantics.  The valid range 1..5 is pinned by the input
+# report validator in WhisPrompt.exe (byte3-1 must be < 5); the names are
+# inference from controlled press tests correlated with the client voice logs:
+#   kind5 fires at the press-down edge, kind4 at release (voice capture
+#   draining aligns with it), kind1 appears ~500ms after a lone tap,
+#   kind2 only in double-click rounds, kind3 at a fixed ~360-390ms while held.
+KIND_NAMES = {
+    1: "single_click [inferred]",
+    2: "double_click [inferred]",
+    3: "long_press_threshold [inferred]",
+    4: "release [inferred]",
+    5: "press_down [inferred]",
+}
+# The validator additionally requires flags == 0 for kinds 1,2,3,5 (bitmask
+# 0x17); kind4 (release) may carry flags=1, plausibly a synthetic release
+# (lease lapse / held-keys-cleanup paths mention synthesized releases).
+
 TELEMETRY_NAMES = {
+    # The report-3 validator in WhisPrompt.exe accepts exactly these three
+    # event types; anything else is a malformed notify.
     0x01: "imu_direction",
     0x08: "battery",
     0x09: "link",
@@ -56,6 +75,7 @@ class KeyEvent:
     source: int
     source_name: str
     kind: int
+    kind_name: str
     event_sequence: int
     device_ms: int
     flags: int
@@ -90,8 +110,30 @@ def open_vendor_hid() -> hid.device:
 def parse_report(data: bytes | list[int]) -> Optional[TelemetryEvent | KeyEvent | dict]:
     b = bytes(data)
     if len(b) < 19:
+        # The client validator accepts report 2 as an 8-byte frame and report 4
+        # key events in both 13-byte and 19-byte frames.
+        if len(b) >= 8 and b[0] == 0x02:
+            return {
+                "type": "report2_status",
+                "report_id": b[0],
+                # Validator facts: byte1 masked with 0x1f must be zero for the
+                # all-clear flag; bytes 2..7 are zero in a clean frame.
+                "byte1_raw": b[1],
+                "all_zero": all(x == 0 for x in b[2:8]),
+                "raw_hex": b[:8].hex(),
+            }
+        if len(b) >= 13 and b[0] == 0x04:
+            return _parse_key_event(b)
         return {"type": "short_report", "raw_hex": b.hex()}
     report_id, version = b[0], b[1]
+    if report_id == 0x02:
+        return {
+            "type": "report2_status",
+            "report_id": report_id,
+            "byte1_raw": b[1],
+            "all_zero": all(x == 0 for x in b[2:8]),
+            "raw_hex": b[:8].hex(),
+        }
     if report_id == 0x03:
         event_type = b[2]
         payload = b[8:13]
@@ -128,21 +170,30 @@ def parse_report(data: bytes | list[int]) -> Optional[TelemetryEvent | KeyEvent 
             decoded=decoded,
         )
     if report_id == 0x04:
-        source = b[2]
-        return KeyEvent(
-            report_id=report_id,
-            protocol_version=version,
-            source=source,
-            source_name=SOURCE_NAMES.get(source, f"unknown_{source}"),
-            kind=b[3],
-            event_sequence=u32le(b, 4),
-            device_ms=u32le(b, 8),
-            flags=b[12],
-            wireless_sequence=u32le(b, 13),
-            tail=int.from_bytes(b[17:19], "little"),
-            raw_hex=b[:19].hex(),
-        )
+        return _parse_key_event(b)
     return {"type": "unknown_report", "report_id": report_id, "raw_hex": b[:19].hex()}
+
+
+def _parse_key_event(b: bytes) -> KeyEvent:
+    source = b[2]
+    # A 13-byte frame carries no wireless sequence/tail; the validator in
+    # WhisPrompt.exe accepts both 13-byte and 19-byte key reports.
+    wireless_sequence = u32le(b, 13) if len(b) >= 17 else 0
+    tail = int.from_bytes(b[17:19], "little") if len(b) >= 19 else 0
+    return KeyEvent(
+        report_id=b[0],
+        protocol_version=b[1],
+        source=source,
+        source_name=SOURCE_NAMES.get(source, f"unknown_{source}"),
+        kind=b[3],
+        kind_name=KIND_NAMES.get(b[3], f"unknown_{b[3]}"),
+        event_sequence=u32le(b, 4),
+        device_ms=u32le(b, 8),
+        flags=b[12],
+        wireless_sequence=wireless_sequence,
+        tail=tail,
+        raw_hex=b[:19].hex(),
+    )
 
 
 def listen(seconds: float) -> None:
