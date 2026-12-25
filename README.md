@@ -57,9 +57,18 @@ Experimental listener with initialization and lease renewal:
 python whisprompt_proto.py daemon --seconds 60 --serial-port COM8
 ```
 
+Tkinter monitor GUI:
+
+```bash
+python whisprompt_gui.py
+```
+
+The GUI shows battery/link/IMU telemetry, physical button state cards, HID keepalive replies, serial command responses, and a scrolling raw event log. It can also replay the experimental initialization sequence.
+
 ## Repository contents
 
 - `whisprompt_proto.py` — main protocol proof of concept
+- `whisprompt_gui.py` — Tkinter telemetry, button-state, and event-log monitor
 - `PROTOCOL.md` — detailed reverse-engineering notes and byte layouts
 - `capture_hid.py` — simple vendor-HID capture utility
 - `capture_all_hid.py` — exploratory multi-collection capture utility; keyboard/mouse collection reads are known to fail on Windows in its current form
