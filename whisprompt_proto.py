@@ -215,19 +215,12 @@ STARTUP_WRITE_SEQUENCE = [
     (2, 1, 4, '000100000000000000000000'),
 ]
 
-POST_BINDING_WRITE_SEQUENCE = [
-    (1, 1, 9, '000100000000000000000000'),
-    (4, 1, 1, '000000000000000000000000'),
-    (1, 1, 9, '000100080000000000000000'),
-    (3, 1, 1, '000000000000000000000000'),
-    (1, 1, 9, '000100100000000000000000'),
-    (3, 1, 2, '000000000000000000000000'),
-    (1, 1, 9, '000100180000000000000000'),
-    (4, 1, 2, '000000000000000000000000'),
-    (5, 1, 1, '000000000000000000000000'),
-]
-
-INIT_WRITE_SEQUENCE = STARTUP_WRITE_SEQUENCE + POST_BINDING_WRITE_SEQUENCE
+# NOTE: the op4/op5/selector-9 "post-binding" writes previously included here
+# were removed on 2026-12-25 capture evidence: frida recordings of two full
+# official-client sessions (captures/frida-full-reinit.jsonl) show the client
+# never sends them.  They originated from manual probing, and op4 replying
+# with status=1 simply means the operation is unsupported.
+INIT_WRITE_SEQUENCE = STARTUP_WRITE_SEQUENCE
 
 # Delay after each corresponding write, copied from the successful capture.
 # Several commands are asynchronous; the long pauses are intentional.
@@ -235,8 +228,7 @@ INIT_WRITE_DELAYS = [
     0.060, 0.113, 0.262, 0.016, 0.012, 0.018, 0.046,
     0.016, 0.015, 0.015, 0.015, 0.046, 0.015, 0.016,
     0.015, 0.016, 0.045, 0.015, 0.016, 0.016, 0.015,
-    0.036, 0.088, 1.307, 0.170, 0.016, 0.093, 0.015,
-    0.172, 0.141, 0.000,
+    0.036,
 ]
 
 
