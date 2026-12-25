@@ -1,0 +1,2 @@
+{'kind': 'hooked', 'WriteFile': True, 'ReadFile': True, 'GetOverlappedResult': True, 'GetOverlappedResultEx': True, 'HidD_SetOutputReport': True, 'HidD_SetFeature': True, 'time': 1798193720.7933517}
+wrote 1 rows to captures/frida-periodic-writes.jsonl

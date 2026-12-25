@@ -1,0 +1,2 @@
+{'kind': 'hooked', 'WriteFile': True, 'HidD_SetOutputReport': True, 'HidD_SetFeature': True, 'time': 1798193280.6580005}
+wrote 1 rows to captures/frida-write-test.jsonl

@@ -1,0 +1,76 @@
+OK LOG mirror=1
+I (82468320) dongle: RF link=DOWN ch=1/OK phy=5.5M state=NO_LINK loss=NA
+I (82468321) dongle: AUDIO span=10020ms frames=0 pcm_fps=0.00 uac=0 dup=0 gap/con/err=0/0/0 empty=0smp/0 max=0us q=16382 reset=0 short=0
+I (82468328) dongle: FLOW in/need=0/0 fix=0/0 drop=0/0 idle=0 bal=0/0 mac_span=10020ms cb/fail=10/0 max=3191us wait_to=0 busy=0 pend=0ms/-
+I (82478340) dongle: RF win=344 span=27219ms link=UP ch=1/OK phy=5.5M stats=COMPLETE rx=88/88 no_submit=0 loss=0.00% rssi=-43/-49dBm
+I (82478352) dongle: SLOT win=344 DATA_end=9ms data_in_est=NA late_est=NA miss_run_est=NA clock_unknown=1 ACK_end=18ms ack_by_end=88/88(100.00%) RTT_p95<=13000us retry_frames=0
+I (82478357) dongle: AUDIO span=10036ms frames=467 pcm_fps=43.14 uac=0 dup=0 gap/con/err=0/34/0 empty=0smp/0 max=0us q=16382 reset=1 short=0
+I (82478372) dongle: FLOW in/need=277120/0 fix=0/0 drop=277120/0 idle=0 bal=0/0 mac_span=10036ms cb/fail=475/0 max=6592us wait_to=1 busy=0 pend=0ms/-
+I (82488295) dongle: RF win=345 span=10000ms link=UP ch=1/OK phy=5.5M stats=COMPLETE rx=495/497 no_submit=3 loss=0.40% rssi=-46/-63dBm
+I (82488296) dongle: SLOT win=345 DATA_end=9ms data_in_est=99.19% late_est=2 miss_run_est=2 clock_unknown=0 ACK_end=18ms ack_by_end=494/497(99.39%) RTT_p95<=14000us retry_frames=0
+I (82488312) dongle: AUDIO span=9955ms frames=498 pcm_fps=50.02 uac=0 dup=0 gap/con/err=0/0/0 empty=0smp/0 max=0us q=16382 reset=0 short=0
+I (82488332) dongle: FLOW in/need=318720/0 fix=0/0 drop=318720/0 idle=0 bal=0/0 mac_span=9955ms cb/fail=498/0 max=18157us wait_to=12 busy=0 pend=0ms/-
+I (82498337) dongle: RF win=346 span=10000ms link=UP ch=1/OK phy=5.5M stats=COMPLETE rx=500/500 no_submit=0 loss=0.00% rssi=-35/-40dBm
+I (82498338) dongle: SLOT win=346 DATA_end=9ms data_in_est=100.00% late_est=0 miss_run_est=0 clock_unknown=0 ACK_end=18ms ack_by_end=486/500(97.20%) RTT_p95<=15000us retry_frames=0
+I (82498355) dongle: AUDIO span=10042ms frames=502 pcm_fps=49.99 uac=0 dup=0 gap/con/err=0/0/0 empty=0smp/0 max=0us q=16382 reset=0 short=0
+I (82498372) dongle: FLOW in/need=321280/0 fix=0/0 drop=321280/0 idle=0 bal=0/0 mac_span=10042ms cb/fail=502/0 max=19882us wait_to=6 busy=0 pend=0ms/-
+I (82508380) dongle: RF link=DOWN ch=1/OK phy=5.5M state=NO_LINK loss=NA
+I (82508381) dongle: AUDIO span=10026ms frames=342 pcm_fps=33.71 uac=0 dup=0 gap/con/err=0/4/0 empty=0smp/0 max=0us q=16382 reset=0 short=0
+I (82508388) dongle: FLOW in/need=216320/0 fix=0/0 drop=216320/0 idle=0 bal=0/0 mac_span=10026ms cb/fail=347/0 max=5313us wait_to=0 busy=0 pend=0ms/-
+I (82518301) dongle: RF link=DOWN ch=1/OK phy=5.5M state=NO_LINK loss=NA
+I (82518302) dongle: AUDIO span=9921ms frames=0 pcm_fps=0.00 uac=0 dup=0 gap/con/err=0/0/0 empty=0smp/0 max=0us q=16382 reset=0 short=0
+I (82518309) dongle: FLOW in/need=0/0 fix=0/0 drop=0/0 idle=0 bal=0/0 mac_span=9921ms cb/fail=10/0 max=7930us wait_to=0 busy=0 pend=0ms/-
+I (82528321) dongle: RF link=DOWN ch=1/OK phy=5.5M state=NO_LINK loss=NA
+I (82528322) dongle: AUDIO span=10019ms frames=0 pcm_fps=0.00 uac=0 dup=0 gap/con/err=0/0/0 empty=0smp/0 max=0us q=16382 reset=0 short=0
+I (82528329) dongle: FLOW in/need=0/0 fix=0/0 drop=0/0 idle=0 bal=0/0 mac_span=10019ms cb/fail=10/0 max=1977us wait_to=0 busy=0 pend=0ms/-
+I (82538341) dongle: RF link=DOWN ch=1/OK phy=5.5M state=NO_LINK loss=NA
+I (82538342) dongle: AUDIO span=10020ms frames=0 pcm_fps=0.00 uac=0 dup=0 gap/con/err=0/0/0 empty=0smp/0 max=0us q=16382 reset=0 short=0
+I (82538349) dongle: FLOW in/need=0/0 fix=0/0 drop=0/0 idle=0 bal=0/0 mac_span=10019ms cb/fail=11/0 max=5207us wait_to=0 busy=0 pend=0ms/-
+I (82548361) dongle: RF link=DOWN ch=1/OK phy=5.5M state=NO_LINK loss=NA
+I (82548362) dongle: AUDIO span=10019ms frames=0 pcm_fps=0.00 uac=0 dup=0 gap/con/err=0/0/0 empty=0smp/0 max=0us q=16382 reset=0 short=0
+I (82548369) dongle: FLOW in/need=0/0 fix=0/0 drop=0/0 idle=0 bal=0/0 mac_span=10020ms cb/fail=10/0 max=5199us wait_to=0 busy=0 pend=0ms/-
+I (82558381) dongle: RF link=DOWN ch=1/OK phy=5.5M state=NO_LINK loss=NA
+I (82558382) dongle: AUDIO span=10020ms frames=0 pcm_fps=0.00 uac=0 dup=0 gap/con/err=0/0/0 empty=0smp/0 max=0us q=16382 reset=0 short=0
+I (82558389) dongle: FLOW in/need=0/0 fix=0/0 drop=0/0 idle=0 bal=0/0 mac_span=10020ms cb/fail=10/0 max=1875us wait_to=0 busy=0 pend=0ms/-
+I (82568301) dongle: RF link=DOWN ch=1/OK phy=5.5M state=NO_LINK loss=NA
+I (82568302) dongle: AUDIO span=9920ms frames=0 pcm_fps=0.00 uac=0 dup=0 gap/con/err=0/0/0 empty=0smp/0 max=0us q=16382 reset=0 short=0
+I (82568309) dongle: FLOW in/need=0/0 fix=0/0 drop=0/0 idle=0 bal=0/0 mac_span=9920ms cb/fail=11/0 max=3239us wait_to=0 busy=0 pend=0ms/-
+I (82578321) dongle: RF link=DOWN ch=1/OK phy=5.5M state=NO_LINK loss=NA
+I (82578322) dongle: AUDIO span=10019ms frames=0 pcm_fps=0.00 uac=0 dup=0 gap/con/err=0/0/0 empty=0smp/0 max=0us q=16382 reset=0 short=0
+I (82578329) dongle: FLOW in/need=0/0 fix=0/0 drop=0/0 idle=0 bal=0/0 mac_span=10019ms cb/fail=10/0 max=5969us wait_to=0 busy=0 pend=0ms/-
+I (82588341) dongle: RF link=DOWN ch=1/OK phy=5.5M state=NO_LINK loss=NA
+I (82588342) dongle: AUDIO span=10020ms frames=0 pcm_fps=0.00 uac=0 dup=0 gap/con/err=0/0/0 empty=0smp/0 max=0us q=16382 reset=0 short=0
+I (82588349) dongle: FLOW in/need=0/0 fix=0/0 drop=0/0 idle=0 bal=0/0 mac_span=10019ms cb/fail=10/0 max=1844us wait_to=0 busy=0 pend=0ms/-
+I (82598361) dongle: RF link=DOWN ch=1/OK phy=5.5M state=NO_LINK loss=NA
+I (82598362) dongle: AUDIO span=10020ms frames=0 pcm_fps=0.00 uac=0 dup=0 gap/con/err=0/0/0 empty=0smp/0 max=0us q=16382 reset=0 short=0
+I (82598369) dongle: FLOW in/need=0/0 fix=0/0 drop=0/0 idle=0 bal=0/0 mac_span=10020ms cb/fail=11/0 max=4822us wait_to=0 busy=0 pend=0ms/-
+I (82608381) dongle: RF link=DOWN ch=1/OK phy=5.5M state=NO_LINK loss=NA
+I (82608382) dongle: AUDIO span=10019ms frames=0 pcm_fps=0.00 uac=0 dup=0 gap/con/err=0/0/0 empty=0smp/0 max=0us q=16382 reset=0 short=0
+I (82608389) dongle: FLOW in/need=0/0 fix=0/0 drop=0/0 idle=0 bal=0/0 mac_span=10019ms cb/fail=10/0 max=4019us wait_to=0 busy=0 pend=0ms/-
+I (82618301) dongle: RF link=DOWN ch=1/OK phy=5.5M state=NO_LINK loss=NA
+I (82618302) dongle: AUDIO span=9920ms frames=0 pcm_fps=0.00 uac=0 dup=0 gap/con/err=0/0/0 empty=0smp/0 max=0us q=16382 reset=0 short=0
+I (82618309) dongle: FLOW in/need=0/0 fix=0/0 drop=0/0 idle=0 bal=0/0 mac_span=9920ms cb/fail=10/0 max=2773us wait_to=0 busy=0 pend=0ms/-
+I (82628321) dongle: RF link=DOWN ch=1/OK phy=5.5M state=NO_LINK loss=NA
+I (82628322) dongle: AUDIO span=10019ms frames=0 pcm_fps=0.00 uac=0 dup=0 gap/con/err=0/0/0 empty=0smp/0 max=0us q=16382 reset=0 short=0
+I (82628329) dongle: FLOW in/need=0/0 fix=0/0 drop=0/0 idle=0 bal=0/0 mac_span=10019ms cb/fail=11/0 max=6130us wait_to=0 busy=0 pend=0ms/-
+I (82638341) dongle: RF link=DOWN ch=1/OK phy=5.5M state=NO_LINK loss=NA
+I (82638342) dongle: AUDIO span=10019ms frames=0 pcm_fps=0.00 uac=0 dup=0 gap/con/err=0/0/0 empty=0smp/0 max=0us q=0 reset=0 short=0
+I (82638348) dongle: FLOW in/need=0/1280 fix=0/0 drop=0/16382 idle=1280 bal=0/0 mac_span=10020ms cb/fail=10/0 max=4506us wait_to=0 busy=0 pend=0ms/-
+I (82648362) dongle: RF link=DOWN ch=1/OK phy=5.5M state=NO_LINK loss=NA
+I (82648363) dongle: AUDIO span=10021ms frames=0 pcm_fps=0.00 uac=0 dup=0 gap/con/err=0/0/0 empty=0smp/0 max=0us q=0 reset=0 short=0
+I (82648369) dongle: FLOW in/need=0/0 fix=0/0 drop=0/0 idle=0 bal=0/0 mac_span=10021ms cb/fail=10/0 max=3502us wait_to=0 busy=0 pend=0ms/-
+I (82658382) dongle: RF link=DOWN ch=1/OK phy=5.5M state=NO_LINK loss=NA
+I (82658383) dongle: AUDIO span=10019ms frames=0 pcm_fps=0.00 uac=0 dup=0 gap/con/err=0/0/0 empty=0smp/0 max=0us q=0 reset=0 short=0
+I (82658389) dongle: FLOW in/need=0/0 fix=0/0 drop=0/0 idle=0 bal=0/0 mac_span=10019ms cb/fail=11/0 max=4634us wait_to=0 busy=0 pend=0ms/-
+I (82668302) dongle: RF link=DOWN ch=1/OK phy=5.5M state=NO_LINK loss=NA
+I (82668303) dongle: AUDIO span=9920ms frames=0 pcm_fps=0.00 uac=0 dup=0 gap/con/err=0/0/0 empty=0smp/0 max=0us q=0 reset=0 short=0
+I (82668309) dongle: FLOW in/need=0/0 fix=0/0 drop=0/0 idle=0 bal=0/0 mac_span=9920ms cb/fail=10/0 max=4579us wait_to=0 busy=0 pend=0ms/-
+I (82678321) dongle: RF link=DOWN ch=1/OK phy=5.5M state=NO_LINK loss=NA
+I (82678322) dongle: AUDIO span=10018ms frames=0 pcm_fps=0.00 uac=0 dup=0 gap/con/err=0/0/0 empty=0smp/0 max=0us q=0 reset=0 short=0
+I (82678328) dongle: FLOW in/need=0/0 fix=0/0 drop=0/0 idle=0 bal=0/0 mac_span=10018ms cb/fail=10/0 max=4727us wait_to=0 busy=0 pend=0ms/-
+I (82688341) dongle: RF link=DOWN ch=1/OK phy=5.5M state=NO_LINK loss=NA
+I (82688342) dongle: AUDIO span=10020ms frames=0 pcm_fps=0.00 uac=0 dup=0 gap/con/err=0/0/0 empty=0smp/0 max=0us q=0 reset=0 short=0
+I (82688348) dongle: FLOW in/need=0/0 fix=0/0 drop=0/0 idle=0 bal=0/0 mac_span=10020ms cb/fail=11/0 max=4747us wait_to=0 busy=0 pend=0ms/-
+I (82698361) dongle: RF link=DOWN ch=1/OK phy=5.5M state=NO_LINK loss=NA
+I (82698362) dongle: AUDIO span=10020ms frames=0 pcm_fps=0.00 uac=0 dup=0 gap/con/err=0/0/0 empty=0smp/0 max=0us q=0 reset=0 short=0
+I (82698368) dongle: FLOW in/need=0/0 fix=0/0 drop=0/0 idle=0 bal=0/0 mac_span=10020ms cb/fail=10/0 max=12711us wait_to=0 busy=0 pend=0ms/-

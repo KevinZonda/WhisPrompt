@@ -1,0 +1,22 @@
+Exception in thread Exception in thread Thread-2 (reader):
+Thread-1 (reader):
+Traceback (most recent call last):
+Traceback (most recent call last):
+  File "C:\Users\<USER>\AppData\Local\Programs\Python\Python312\Lib\threading.py", line 1075, in _bootstrap_inner
+  File "C:\Users\<USER>\AppData\Local\Programs\Python\Python312\Lib\threading.py", line 1075, in _bootstrap_inner
+    self.run()
+  File "C:\Users\<USER>\AppData\Local\Programs\Python\Python312\Lib\threading.py", line 1012, in run
+    self.run()
+  File "C:\Users\<USER>\AppData\Local\Programs\Python\Python312\Lib\threading.py", line 1012, in run
+    self._target(*self._args, **self._kwargs)
+  File "C:\Users\<USER>\Desktop\whisprompt\capture_all_hid.py", line 19, in reader
+    self._target(*self._args, **self._kwargs)
+  File "C:\Users\<USER>\Desktop\whisprompt\capture_all_hid.py", line 19, in reader
+    data = dev.read(64)
+               data = dev.read(64)^
+^ ^ ^ ^ ^ ^ ^ ^ ^ ^ ^ 
+^^  File "hid.pyx", line 264, in hid.device.read
+^^^^^^^^^^
+  File "hid.pyx", line 264, in hid.device.read
+OSError: read error
+OSError: read error

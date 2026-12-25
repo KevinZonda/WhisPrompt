@@ -1,0 +1,10 @@
+__pycache__/
+*.py[cod]
+
+# Local reverse-engineering scratch artifacts; proprietary or not useful publicly
+exe_strings.txt
+hist_tmp.db
+
+# OS/editor noise
+.DS_Store
+Thumbs.db

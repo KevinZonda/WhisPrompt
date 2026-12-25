@@ -1,0 +1,6 @@
+CDC mirrors ESP_LOG output; use LOG 0/1
+Commands: PING, STATUS, LOG, KEYMAP GET, PAIR, KEEPALIVE, UI, CHANNEL, FACTORY ENTER DONGLE|SCEPTER, REBOOT
+CHANNEL STATUS|SET_1..SET_11|AUTO|AUTO AVOID
+OK STATUS role=dongle device=dongle project=cytoscepter_dongle version=app-0.5.13 firmware=app image_key=app architecture=factory_v1 security=secure ota_protocol=factory_only ota1=disabled factory_enter=1 wireless_factory_enter=1 mac=xx:xx:xx:xx:xx:xx partition=ota_1 boot=ota_1 active=0 stage=idle security_status_error=0 secure_boot=1 flash_encryption=1 nvs_encryption=1 nvs_scheme=hmac resource_encryption=1 ota_key_ready=1 security_efuse_ready=1 ota_key_id=1 hmac_block=5 ota_key_purpose=8 ota_key_error=0 ota_key_rd_protected=1 ota_key_wr_protected=1 flash_crypt_cnt=7 key_purposes=9,10,11,2,3,8 key_rd_mask=38 key_wr_mask=3f key_purpose_wr_mask=3f encrypted_ota_verified=1 running_valid=1 boot_synced=1 app_confirmed=1 boot_policy_valid=1 factory_ready=1 secure_version=0 efuse_secure_version=0 health=ready confirmation_error=0 rom_locked=0 uptime=77738 confirmed_session=2234644266
+OK LOG mirror=1
+OK LOG mirror=0

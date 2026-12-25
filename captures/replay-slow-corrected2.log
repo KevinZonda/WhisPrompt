@@ -1,0 +1,42 @@
+{"type":"init_reply","index":0,"length":6,"status":0,"payload_hex":"00302e352e31","raw_hex":"03020201020852000600302e352e3133000000"}
+{"type":"init_reply","index":1,"length":5,"status":0,"payload_hex":"00018f5f01","raw_hex":"03020102020952000500018f5f010000000000"}
+{"type":"init_reply","index":2,"length":9,"status":0,"payload_hex":"010201000000000000","raw_hex":"03020201010a52000901020100000000000000"}
+{"type":"init_reply","index":3,"length":9,"status":0,"payload_hex":"010202000000000000","raw_hex":"03020201010b52000901020200000000000000"}
+{"type":"init_reply","index":4,"length":9,"status":0,"payload_hex":"010203000000000000","raw_hex":"03020201010c52000901020300000000000000"}
+{"type":"init_reply","index":5,"length":3,"status":0,"payload_hex":"010201","raw_hex":"03020201030d52000301020101000000000000"}
+{"type":"init_reply","index":6,"length":1,"status":0,"payload_hex":"01","raw_hex":"03020301010e52000101000000000000000000"}
+{"type":"init_reply","index":7,"length":3,"status":0,"payload_hex":"010201","raw_hex":"03020201040f52000301020101000000000000"}
+{"type":"init_reply","index":8,"length":1,"status":0,"payload_hex":"01","raw_hex":"03020301021052000101050000000000000000"}
+{"type":"init_reply","index":9,"length":9,"status":0,"payload_hex":"010301000000000000","raw_hex":"03020201011152000901030100000000000000"}
+{"type":"init_reply","index":10,"length":9,"status":0,"payload_hex":"010302000000000000","raw_hex":"03020201011252000901030200000000000000"}
+{"type":"init_reply","index":11,"length":9,"status":0,"payload_hex":"010303000000000000","raw_hex":"03020201011352000901030300000000000000"}
+{"type":"init_reply","index":12,"length":3,"status":0,"payload_hex":"010300","raw_hex":"03020201031452000301030000000000000000"}
+{"type":"init_reply","index":13,"length":3,"status":0,"payload_hex":"010300","raw_hex":"03020201041552000301030000000000000000"}
+{"type":"init_reply","index":14,"length":9,"status":0,"payload_hex":"010101000000000000","raw_hex":"03020201011652000901010100000000000000"}
+{"type":"init_reply","index":15,"length":9,"status":0,"payload_hex":"010102000000000000","raw_hex":"03020201011752000901010200000000000000"}
+{"type":"init_reply","index":16,"length":9,"status":0,"payload_hex":"010103000000000000","raw_hex":"03020201011852000901010300000000000000"}
+{"type":"init_reply","index":17,"length":3,"status":0,"payload_hex":"010100","raw_hex":"03020201031952000301010000000000000000"}
+{"type":"init_reply","index":18,"length":3,"status":0,"payload_hex":"010101","raw_hex":"03020201041a52000301010101000000000000"}
+{"type":"init_reply","index":19,"length":9,"status":0,"payload_hex":"010001000000000000","raw_hex":"03020201011b52000901000100000000000000"}
+{"type":"init_reply","index":20,"length":9,"status":0,"payload_hex":"010002000000000000","raw_hex":"03020201011c52000901000200000000000000"}
+{"type":"init_reply","index":21,"length":9,"status":0,"payload_hex":"010003000000000000","raw_hex":"03020201011d52000901000300000000000000"}
+{"type":"init_reply","index":22,"length":3,"status":0,"payload_hex":"010000","raw_hex":"03020201031e52000301000000000000000000"}
+{"type":"init_reply","index":23,"length":3,"status":0,"payload_hex":"010001","raw_hex":"03020201041f52000301000101000000000000"}
+{"type":"init_reply","index":24,"length":1,"status":0,"payload_hex":"01","raw_hex":"03020301012052000101000000000000000000"}
+{"type":"init_reply","index":25,"length":1,"status":0,"payload_hex":"01","raw_hex":"03020301022152000101050000000000000000"}
+{"type":"init_reply","index":26,"length":9,"status":0,"payload_hex":"01004b53462d313230","raw_hex":"03020101092252000901004b53462d31323030"}
+{"type":"init_reply","index":27,"length":0,"status":1,"payload_hex":"","raw_hex":"03020401012352010000000000000000000000"}
+Traceback (most recent call last):
+  File "C:\Users\<USER>\Desktop\whisprompt\whisprompt_proto.py", line 400, in <module>
+    main()
+  File "C:\Users\<USER>\Desktop\whisprompt\whisprompt_proto.py", line 394, in main
+    replay_init(args.base_sequence, args.delay)
+  File "C:\Users\<USER>\Desktop\whisprompt\whisprompt_proto.py", line 331, in replay_init
+    sequence = initialize_device(dev, base_sequence, delay=delay, verbose=True)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\<USER>\Desktop\whisprompt\whisprompt_proto.py", line 278, in initialize_device
+    reply = hid_request(dev, op, resource, selector, sequence,
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\<USER>\Desktop\whisprompt\whisprompt_proto.py", line 260, in hid_request
+    raise IOError(f"reply header mismatch: request={report.hex()} reply={last_reply.hex()}")
+OSError: reply header mismatch: request=03020101092452000100080000000000000000 reply=03020401012352000101010000000000000000
