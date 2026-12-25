@@ -3,6 +3,7 @@
 
 from __future__ import annotations
 
+import ctypes
 import json
 import queue
 import threading
@@ -11,6 +12,7 @@ import tkinter as tk
 from dataclasses import asdict
 from tkinter import filedialog, ttk
 
+import raw_input_win32 as raw_input
 import whisprompt_proto as proto
 
 
@@ -194,11 +196,72 @@ class WhisPromptGUI(tk.Tk):
         self.key_cards: dict[int, dict[str, object]] = {}
         self.telemetry_vars: dict[str, tk.StringVar] = {}
         self.telemetry_signatures: dict[str, tuple] = {}
+        self._old_wndproc = None
+        self._raw_wndproc = None
+        self._raw_input_error = None
 
         self._build_ui()
+        self._install_raw_input_hook()
         self.protocol("WM_DELETE_WINDOW", self.on_close)
         self.after(50, self.poll_worker)
         self.worker.command("connect")
+
+    def _install_raw_input_hook(self) -> None:
+        """Subclass this visible Tk window and register it for mouse Raw Input.
+
+        A hidden/zero-size listener window is not reliable for hardware input on
+        Windows. Subclassing the real GUI window keeps WM_INPUT delivery in the
+        correct foreground/input context while preserving Tk's original WndProc.
+        """
+        try:
+            hwnd = self.winfo_id()
+            self._raw_wndproc = raw_input.WNDPROCTYPE(self._raw_wndproc_handler)
+            new_proc = ctypes.cast(self._raw_wndproc, ctypes.c_void_p)
+            old_proc = raw_input.user32.SetWindowLongPtrW(hwnd, -4, new_proc)  # GWLP_WNDPROC
+            if not old_proc:
+                raise ctypes.WinError(ctypes.get_last_error())
+            self._old_wndproc = old_proc
+            device = raw_input.RAWINPUTDEVICE(
+                usUsagePage=0x01,
+                usUsage=0x02,
+                dwFlags=raw_input.RIDEV_INPUTSINK,
+                hwndTarget=hwnd,
+            )
+            if not raw_input.user32.RegisterRawInputDevices(
+                ctypes.byref(device), 1, ctypes.sizeof(raw_input.RAWINPUTDEVICE)
+            ):
+                raise ctypes.WinError(ctypes.get_last_error())
+        except Exception as exc:
+            self._raw_input_error = exc
+            self.ui_queue.put(("log", {"level": "warn", "text": f"Raw Input wheel hook unavailable: {exc}"}))
+
+    def _raw_wndproc_handler(self, hwnd, msg, wparam, lparam):
+        if msg == raw_input.WM_INPUT:
+            try:
+                # Include non-wheel DG-01 mouse events while validating whether
+                # rotation is translated as wheel data or another mouse usage.
+                parsed = raw_input.parse_raw_mouse_input(lparam, include_nonwheel=True)
+                if parsed:
+                    kind, payload = parsed
+                    self.ui_queue.put((kind, payload))
+            except Exception as exc:
+                self.ui_queue.put(("log", {"level": "warn", "text": f"Raw Input parse failed: {exc!r}"}))
+        if self._old_wndproc:
+            return raw_input.user32.CallWindowProcW(
+                ctypes.c_void_p(self._old_wndproc), hwnd, msg, wparam, lparam
+            )
+        return raw_input.user32.DefWindowProcW(hwnd, msg, wparam, lparam)
+
+    def _remove_raw_input_hook(self) -> None:
+        if self._old_wndproc:
+            try:
+                raw_input.user32.SetWindowLongPtrW(
+                    self.winfo_id(), -4, ctypes.c_void_p(self._old_wndproc)
+                )
+            except Exception:
+                pass
+            self._old_wndproc = None
+            self._raw_wndproc = None
 
     def _build_ui(self) -> None:
         outer = ttk.Frame(self, padding=10)
@@ -230,7 +293,7 @@ class WhisPromptGUI(tk.Tk):
             ttk.Label(cell, text=label, foreground="#666").pack(anchor="w")
             ttk.Label(cell, textvariable=var, font=("Consolas", 11, "bold")).pack(anchor="w")
 
-        keys = ttk.LabelFrame(outer, text="Input state (event kind is raw; 5/1 observed as down/up for A)", padding=8)
+        keys = ttk.LabelFrame(outer, text="Input state (5=press start; 1/2/4 imply completed/released; 3=still held)", padding=8)
         keys.grid(row=1, column=0, sticky="ew", pady=(10, 10))
         for col, source in enumerate((2, 1, 0, 3)):
             keys.columnconfigure(col, weight=1)
@@ -345,11 +408,13 @@ class WhisPromptGUI(tk.Tk):
     def handle_key_event(self, row: dict) -> None:
         source = row.get("source", -1)
         kind = row.get("kind", -1)
-        # Confirmed observation: A produced kind=5 at down and kind=1 at up.
-        # Kinds 3/4 remain raw/uncertain, so they do not overwrite held state.
-        if kind == 5:
+        # kind5 starts a gesture while pressed. Short clicks have no release
+        # event, but kind1/2 commit only after the click sequence has completed;
+        # kind4 is the long-press release edge. kind3 fires at the long-press
+        # threshold while the button is still held.
+        if kind in (3, 5):
             pressed = True
-        elif kind == 1:
+        elif kind in (1, 2, 4):
             pressed = False
         else:
             pressed = None
@@ -358,6 +423,24 @@ class WhisPromptGUI(tk.Tk):
         text = (f"{row.get('host_time')} KEY source={source} kind={kind} "
                 f"seq={row.get('event_sequence')} device_ms={row.get('device_ms')} raw={row.get('raw_hex')}")
         self.append_log(text, "key")
+
+    def handle_mouse_event(self, kind: str, payload: dict) -> None:
+        if kind == "dg01_mouse_wheel":
+            arrow = "↑" if payload.get("direction") == "up" else "↓"
+            detail = (f"scroll {arrow} Δ={payload.get('delta')} "
+                      f"{payload.get('axis')} at {payload.get('host_time')}")
+            # A rotation is transient; do not overwrite wheel click state.
+            self.set_key_visual(3, None, detail)
+            self.append_log(
+                f"{payload.get('host_time')} WHEEL direction={payload.get('direction')} "
+                f"delta={payload.get('delta')} axis={payload.get('axis')}", "key"
+            )
+        elif kind == "dg01_mouse":
+            self.append_log(
+                f"{payload.get('host_time')} DG01-MOUSE flags=0x{payload.get('button_flags', 0):04x} "
+                f"raw_buttons=0x{payload.get('raw_buttons', 0):08x} "
+                f"dx={payload.get('last_x')} dy={payload.get('last_y')}", "telemetry"
+            )
 
     def handle_telemetry(self, row: dict) -> None:
         decoded = row.get("decoded", {})
@@ -411,6 +494,8 @@ class WhisPromptGUI(tk.Tk):
                 self.append_log(f"{time.strftime('%H:%M:%S')} HID keepalive active={parsed.get('active')} remaining_ms={remaining}", "ok")
             elif kind == "key":
                 self.handle_key_event(payload["row"])
+            elif kind in ("dg01_mouse_wheel", "dg01_mouse"):
+                self.handle_mouse_event(kind, payload)
             elif kind == "telemetry":
                 self.handle_telemetry(payload["row"])
             elif kind == "raw":
@@ -418,6 +503,7 @@ class WhisPromptGUI(tk.Tk):
         self.after(50, self.poll_worker)
 
     def on_close(self) -> None:
+        self._remove_raw_input_hook()
         self.worker.stop()
         self.destroy()
 

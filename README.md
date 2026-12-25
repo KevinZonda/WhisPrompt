@@ -63,12 +63,13 @@ Tkinter monitor GUI:
 python whisprompt_gui.py
 ```
 
-The GUI shows battery/link/IMU telemetry, physical button state cards, HID keepalive replies, serial command responses, and a scrolling raw event log. It can also replay the experimental initialization sequence.
+The GUI shows battery/link/IMU telemetry, physical button state cards, HID keepalive replies, serial command responses, and a scrolling raw event log. It can also replay the experimental initialization sequence. On Windows it subclasses the visible Tk window for Raw Input, so DG-01 scroll-wheel rotation is displayed as `scroll ↑` / `scroll ↓` without interfering with wheel-click state.
 
 ## Repository contents
 
 - `whisprompt_proto.py` — main protocol proof of concept
-- `whisprompt_gui.py` — Tkinter telemetry, button-state, and event-log monitor
+- `whisprompt_gui.py` — Tkinter telemetry, button-state, wheel, and event-log monitor
+- `raw_input_win32.py` — ctypes Windows Raw Input helper used for DG-01 mouse-wheel events
 - `PROTOCOL.md` — detailed reverse-engineering notes and byte layouts
 - `capture_hid.py` — simple vendor-HID capture utility
 - `capture_all_hid.py` — exploratory multi-collection capture utility; keyboard/mouse collection reads are known to fail on Windows in its current form

@@ -230,6 +230,18 @@ bytes 17..18 extra event data/tail, unknown
 
 手势分类在 dongle 固件内完成（scepter 只发无线按键原语——其控制台连 KEYMAP/KEEPALIVE 命令都没有，keymap 是 dongle 侧概念）。时序常数 380ms/500ms 硬编码于 dongle 固件，不受 host 控制。
 
+### 4.4.1 滚轮旋转：标准鼠标 HID / Windows Raw Input
+
+滚轮**旋转**不是 vendor report 4 的 source=3 key-event；source=3/F20 对应滚轮点击/手势键。旋转经 DG-01 的标准鼠标 HID collection（MI_02 Col02，usage page `0x01` / usage `0x02`）进入 Windows 鼠标栈。
+
+Windows 不允许普通用户态进程直接读取系统 mouse collection；替代客户端应使用 **Raw Input**：
+
+- 注册 usage page `0x01`、usage `0x02`；
+- 用设备路径中的 `VID_303A&PID_8001` 过滤 DG-01；
+- `RI_MOUSE_WHEEL` 的 signed wheel delta 通常为 `+120`（上滚）/`-120`（下滚）。
+
+实现注意：隐藏或零尺寸监听窗口对真实硬件输入不可靠；当前 GUI 改为 subclass 可见 Tk 窗口并使用 `RIDEV_INPUTSINK` 接收 `WM_INPUT`。合成输入可用于验证解析器，但其设备句柄为空，不能用来验证 DG-01 设备过滤。
+
 ### 4.5 输入报告 0x02：8 字节状态帧
 
 反汇编钉死：report 2 是 **8 字节**帧。校验规则：byte1 掩码 0x1f 位必须为 0；bytes 2..7 全零为干净帧。客户端解析为一个布尔量（全零标志）。用途待确认，可能是 dongle 侧心跳/就绪指示。
