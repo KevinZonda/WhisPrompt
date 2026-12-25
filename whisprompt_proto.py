@@ -34,12 +34,21 @@ SOURCE_NAMES = {
 #   kind5 fires at the press-down edge, kind4 at release (voice capture
 #   draining aligns with it), kind1 appears ~500ms after a lone tap,
 #   kind2 only in double-click rounds, kind3 at a fixed ~360-390ms while held.
+# Pinned by controlled gesture experiments 2026-12-25 (captures/gesture-clean.jsonl):
+# kind5 = gesture sequence start (first press down only; the 2nd press of a
+# double-click emits no kind5). kind3 = long-press threshold crossing at a
+# fixed ~380ms while still held. kind4 = release of a long press only (short
+# clicks emit no release event). kind1 = single-click commit at ~500ms (double
+# window expiry). kind2 = double-click commit after the second press completes
+# (338-500ms after the first down). No triple-click kind exists: a triple
+# parses as double-commit + new single sequence. Flags stay 0 for physical
+# events; there is no click-count field in the frame.
 KIND_NAMES = {
-    1: "single_click [inferred]",
-    2: "double_click [inferred]",
-    3: "long_press_threshold [inferred]",
-    4: "release [inferred]",
-    5: "press_down [inferred]",
+    1: "single_click",
+    2: "double_click",
+    3: "long_press_threshold",
+    4: "long_release",
+    5: "press_down",
 }
 # The validator additionally requires flags == 0 for kinds 1,2,3,5 (bitmask
 # 0x17); kind4 (release) may carry flags=1, plausibly a synthetic release
