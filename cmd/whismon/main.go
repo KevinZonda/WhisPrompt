@@ -114,7 +114,8 @@ func main() {
 		cell := &teleCell{key: f.key}
 		cells = append(cells, cell)
 		teleWidgets = append(teleWidgets, Composite{
-			Layout: VBox{MarginsZero: true},
+			Layout:  VBox{MarginsZero: true},
+			MinSize: Size{Width: 112, Height: 0}, // fixed width: value width swings must not reflow the row
 			Children: []Widget{
 				Label{Text: f.label, Font: Font{Family: "Segoe UI", PointSize: 8}},
 				Label{AssignTo: &cell.lbl, Text: "—", Font: Font{Family: "Consolas", PointSize: 11, Bold: true}},
@@ -376,7 +377,11 @@ func (a *monitorApp) updateTelemetry(t *protocol.TelemetryEvent) {
 			lbl.SetText(val)
 		}
 	}
-	set("wireless", fmt.Sprintf("%d", t.WirelessSequence))
+	// dongle-local events (imu, seq 0) carry no wireless data: keep the last
+	// real sequence instead of flickering between it and 0 every second
+	if t.WirelessSequence != 0 {
+		set("wireless", fmt.Sprintf("%d", t.WirelessSequence))
+	}
 	switch t.EventType {
 	case 0x08:
 		if v, ok := d["battery_percent"].(int); ok {
