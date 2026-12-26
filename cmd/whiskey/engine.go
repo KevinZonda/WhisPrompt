@@ -42,6 +42,7 @@ type engine struct {
 	exec   executor
 	states map[uint8]*buttonState
 	logf   func(format string, args ...any)
+	paused func() bool // nil = never paused
 }
 
 func newEngine(cfg *Config, exec executor, logf func(string, ...any)) *engine {
@@ -86,6 +87,10 @@ func (e *engine) mapping(src uint8) *ButtonMapping {
 func (e *engine) handle(ev *protocol.KeyEvent, now time.Time) string {
 	if ev.Source == 3 {
 		return "" // wheel click unmapped for now
+	}
+	// paused: only hold releases pass through — skipping kind4 would stick keys
+	if e.paused != nil && e.paused() && ev.Kind != 4 {
+		return ""
 	}
 	bm := e.mapping(ev.Source)
 	if bm == nil {
