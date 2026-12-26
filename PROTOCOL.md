@@ -272,6 +272,14 @@ op1 res2 sel2 payload=0002 0001     租约获取（注意与续期 payload 0001 
 
 payload 字节语义仍未完全解码：raw_hid 传输模式下内容几乎全零（无键码），`02`/`01` 可能是动作类型或计数。写后客户端有 readback 校验（`keymap reply is for another button or mode` 错误串、`read back immediate response X after writing Y` 日志）。
 
+**写入侧的客户端校验约束已钉死**（2026-12-26 反编译错误字符串，证明写操作的语义字段）：
+
+- `button {n} is outside 0..={max}` —— button 索引有范围校验
+- `chord has {n} keys; at most {max}` —— keymap 条目映射的是**按键和弦**（多键组合），有键数上限
+- `vibration {n}ms is outside {a}..={b}ms` —— 马达震动时长有范围
+- `wheel multiplier {n} is outside {a}..={b}` —— 滚轮倍率有范围
+- `backlight {n}% is outside {a}..={b}` —— 背光百分比有范围
+
 **充分性已实验证明**：2026-12-25 决定性测试（`captures/decisive-test2-ourinit.jsonl`）——官方客户端完全关闭、独立 Python 进程仅重放这 22 条初始化 + 20 秒租约续期，成功收到 report-4 按键事件且遥测稳定 100 秒。早期实验不稳定的主因是：(a) 伪命令干扰，(b) 手持端 RF 链路休眠（dongle 日志 `RF link=DOWN state=NO_LINK`），并非缺失初始化步骤。
 
 前置条件：手持端开机且 RF 链路在线（dongle 串口日志可见 `link=UP`）。串口 `KEEPALIVE ON` 有助于避免休眠。
