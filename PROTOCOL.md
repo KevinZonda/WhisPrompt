@@ -26,7 +26,7 @@ candidates = [
 ]
 ```
 
-`whisprompt_proto.py` 已实现 `find_vendor_interface()` / `open_vendor_hid()`。
+`python/whisprompt_proto.py` 已实现 `find_vendor_interface()` / `open_vendor_hid()`。
 
 ## 2. 依赖和最小运行方式
 
@@ -38,8 +38,8 @@ pip install -r requirements.txt
 
 ```bash
 set PYTHONPATH=C:\tmp\hidapi
-python whisprompt_proto.py listen --seconds 5
-python whisprompt_proto.py serial STATUS --port COM8
+python python/whisprompt_proto.py listen --seconds 5
+python python/whisprompt_proto.py serial STATUS --port COM8
 ```
 
 ## 3. CDC ACM 文本协议（已验证）
@@ -325,27 +325,27 @@ payload[2:5]  little-endian u24 remaining_ms = 0x015f8f = 89999
 ### 7.1 被动监听遥测/输入报告
 
 ```bash
-python whisprompt_proto.py listen --seconds 5
+python python/whisprompt_proto.py listen --seconds 5
 ```
 
 ### 7.2 串口查询
 
 ```bash
-python whisprompt_proto.py serial STATUS --port COM8
-python whisprompt_proto.py serial "CHANNEL STATUS" --port COM8
-python whisprompt_proto.py serial "KEEPALIVE ON" --port COM8
+python python/whisprompt_proto.py serial STATUS --port COM8
+python python/whisprompt_proto.py serial "CHANNEL STATUS" --port COM8
+python python/whisprompt_proto.py serial "KEEPALIVE ON" --port COM8
 ```
 
 ### 7.3 重放初始化
 
 ```bash
-python whisprompt_proto.py replay-init --base-sequence 30000
+python python/whisprompt_proto.py replay-init --base-sequence 30000
 ```
 
 ### 7.4 实验性 daemon
 
 ```bash
-python whisprompt_proto.py daemon --seconds 60 --serial-port COM8
+python python/whisprompt_proto.py daemon --seconds 60 --serial-port COM8
 ```
 
 daemon 当前做了这些事：
@@ -390,11 +390,11 @@ daemon 当前做了这些事：
 Rust panic Location 结构（文件路径+行列）定位 `src-tauri\src\device_protocol\v2.rs`、
 `commands\scepter_key*.rs`、`commands\device_io.rs` 模块函数，capstone 线性反汇编人工判读。
 关键函数：输入报告校验器（report2/3/4 帧约束）、feature reply 校验器（status/length/padding 约束）、
-固件版本字符串校验器。工具脚本：`xref_hunter.py`、`disasm_func.py`。
+固件版本字符串校验器。工具脚本：`reverse/xref_hunter.py`、`reverse/disasm_func.py`。
 
 2026-12-26 更新：
 
-- **pyghidra 定点反编译取代全量 Ghidra 分析**：`decompile_targets.py` 对已知 VA 的函数手动递归反汇编 + 按需反编译，3 分钟出结果；全量 analyzeHeadless 在该二进制上跑 2 小时仍中途死亡（Rust async 巨型 switch 拖垮 DecompilerSwitchAnalyzer，且分析结果只在结束时落盘，死了全无）。产物 `decompile_targets.txt`。
+- **pyghidra 定点反编译取代全量 Ghidra 分析**：`reverse/decompile_targets.py` 对已知 VA 的函数手动递归反汇编 + 按需反编译，3 分钟出结果；全量 analyzeHeadless 在该二进制上跑 2 小时仍中途死亡（Rust async 巨型 switch 拖垮 DecompilerSwitchAnalyzer，且分析结果只在结束时落盘，死了全无）。产物 `reverse/decompile_targets.txt`。
 - **新确认锚点**：`0x14144ae10` 即 keymap 回读解析器本体——`keymap reply is for another button or mode`（rodata `0x1432fc7d3`）被其内部 `0x14144afb6` 直接引用。该函数与绑定写入器同为 Rust async generator 状态机，Ghidra 反编译含重叠指令/截断控制流，判读前必须对照汇编验证。
 - Rust fmt 校验错误串为内联长度前缀编码（非 (ptr,len) pieces 数组），VA 直接落在字符串数据中间；读取时须用正确的 PE 段映射（.rdata raw_off=0x2b51200 与 .text 不同——一次性脚本里错过一次，仓库工具本身是对的）。
 - PE 布局：.text VA 0x140001000 raw 0x400；.rdata VA 0x142b52000 raw 0x2b51200；.data VA 0x143ed3000；.pdata VA 0x143ee4000（199244 函数边界）。
