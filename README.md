@@ -93,7 +93,8 @@ The reusable `protocol` package implements report 2/3/4 parsing, the official in
 - `python/whisprompt_proto.py` — main Python protocol proof of concept
 - `protocol/` — reusable Go protocol package
 - `cmd/wpctl/` — headless Go CLI for status/listen/serial/init/keepalive/daemon operations
-- `cmd/whismon/` — experimental walk-based Go Windows monitor GUI
+- `cmd/whismon/` — experimental walk-based Go Windows monitor GUI (debug tool)
+- `cmd/whiskey/` — key remapping client: JSON-configured gesture-to-action daemon (keystroke/hold/text/launch/media)
 - `go.mod` / `go.sum` — Go module definition
 - `python/whisprompt_gui.py` — Tkinter telemetry, button-state, wheel, and event-log monitor
 - `python/raw_input_win32.py` — ctypes Windows Raw Input helper used for DG-01 mouse-wheel events
