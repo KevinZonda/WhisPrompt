@@ -9,3 +9,9 @@ hist_tmp.db
 .DS_Store
 Thumbs.db
 *.exe
+
+# whiskey runtime artifacts
+whiskey.json
+whiskey.log
+whiskey.exe
+*.exe~
