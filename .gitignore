@@ -8,3 +8,4 @@ hist_tmp.db
 # OS/editor noise
 .DS_Store
 Thumbs.db
+*.exe
