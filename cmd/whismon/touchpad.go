@@ -9,6 +9,7 @@ package main
 
 import (
 	"fmt"
+	"time"
 
 	"github.com/lxn/walk"
 	. "github.com/lxn/walk/declarative"
@@ -34,6 +35,9 @@ type trailPoint struct{ x, y float64 }
 type touchPanel struct {
 	widget **walk.CustomWidget
 
+	lastPaint time.Time
+	font      *walk.Font
+
 	// state — UI thread only (rawinput subclass and paint both run there)
 	x, y     float64
 	trail    []trailPoint
@@ -48,7 +52,6 @@ type touchPanel struct {
 	wheelDir string // last wheel direction flash
 	wheelCnt int
 
-	stats *walk.Label
 }
 
 func newTouchPanel() *touchPanel {
@@ -101,16 +104,17 @@ func (tp *touchPanel) onWheel(dir string) {
 	tp.invalidate()
 }
 
+// invalidate repaints at most ~15Hz; raw input events can arrive far faster
+// and each repaint used to cascade a whole-window relayout through the stats label.
 func (tp *touchPanel) invalidate() {
-	if tp.widget != nil && *tp.widget != nil {
-		_ = (*tp.widget).Invalidate()
+	if tp.widget == nil || *tp.widget == nil {
+		return
 	}
-	if tp.stats != nil {
-		tp.stats.SetText(fmt.Sprintf(
-			"last dx=%d dy=%d   events=%d   total |x|=%d |y|=%d\nbuttons: L=%v M=%v R=%v   wheel: %s ×%d",
-			tp.lastDX, tp.lastDY, tp.events, tp.totalX, tp.totalY,
-			tp.left, tp.middle, tp.right, orDash(tp.wheelDir), tp.wheelCnt))
+	if time.Since(tp.lastPaint) < 66*time.Millisecond {
+		return
 	}
+	tp.lastPaint = time.Now()
+	_ = (*tp.widget).Invalidate()
 }
 
 func orDash(s string) string {
@@ -181,6 +185,21 @@ func (tp *touchPanel) paint(canvas *walk.Canvas, updateBounds walk.Rectangle) er
 		b.Dispose()
 	}
 
+	// stats line inside the canvas — never perturbs layout
+	if tp.font == nil {
+		tp.font, _ = walk.NewFont("Consolas", 9, 0)
+	}
+	if tp.font != nil {
+		stats := fmt.Sprintf("dx=%d dy=%d ev=%d |x|=%d |y|=%d  L=%v M=%v R=%v  wheel %s x%d",
+			tp.lastDX, tp.lastDY, tp.events, tp.totalX, tp.totalY,
+			tp.left, tp.middle, tp.right, orDash(tp.wheelDir), tp.wheelCnt)
+		if tp.events == 0 {
+			stats = "no touch data yet — move a finger on the pad"
+		}
+		_ = canvas.DrawText(stats, tp.font, walk.RGB(60, 60, 60),
+			walk.Rectangle{X: 8, Y: 6, Width: bounds.Width - 16, Height: 18}, walk.TextSingleLine|walk.TextEndEllipsis)
+	}
+
 	// current dot: green when untouched, red while any touch button held
 	dotColor := walk.RGB(40, 160, 80)
 	if tp.left || tp.middle || tp.right {
@@ -224,13 +243,6 @@ func (tp *touchPanel) widgetDef() Widget {
 				Paint:         tp.paint,
 				MinSize:       Size{Width: 200, Height: 150},
 				DoubleBuffering: true,
-			},
-			Composite{
-				Layout: VBox{MarginsZero: true},
-				Children: []Widget{
-					Label{Text: "touchpad state (relative motion accumulated)", Font: Font{Family: "Segoe UI", PointSize: 8}},
-					Label{AssignTo: &tp.stats, Text: "no touch data yet — move a finger on the pad", Font: Font{Family: "Consolas", PointSize: 9}},
-				},
 			},
 		},
 	}
