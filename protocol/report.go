@@ -72,11 +72,18 @@ type KeyEvent struct {
 	ValidationError  string `json:"validation_error,omitempty"`
 }
 
-type Report2Status struct {
+// MouseReport is the 8-byte standard mouse/touchpad input report (report ID 2).
+// X/Y are relative movement; wheel is ±5 per detent on the wire.
+type MouseReport struct {
 	Type            string `json:"type"`
 	ReportID        uint8  `json:"report_id"`
-	Byte1Raw        uint8  `json:"byte1_raw"`
-	AllZero         bool   `json:"all_zero"`
+	ButtonsRaw      uint8  `json:"buttons_raw"`
+	PrimaryButton   bool   `json:"primary_button"`
+	X               int16  `json:"x"`
+	Y               int16  `json:"y"`
+	Wheel           int8   `json:"wheel"`
+	Pan             int8   `json:"pan"`
+	Neutral         bool   `json:"neutral"`
 	RawHex          string `json:"raw_hex"`
 	ValidationError string `json:"validation_error,omitempty"`
 }
@@ -110,8 +117,8 @@ func signedI16LE(data []byte, offset int) int16 {
 	return int16(binary.LittleEndian.Uint16(data[offset : offset+2]))
 }
 
-// ParseReport decodes one vendor HID input report. The returned concrete type
-// is TelemetryEvent, KeyEvent, Report2Status, ShortReport, or UnknownReport.
+// ParseReport decodes one HID input report. The returned concrete type is
+// TelemetryEvent, KeyEvent, MouseReport, ShortReport, or UnknownReport.
 // Malformed frames are still decoded leniently, with ValidationError set.
 func ParseReport(data []byte) any {
 	b := append([]byte(nil), data...)
@@ -125,7 +132,7 @@ func ParseReport(data []byte) any {
 		row.ValidationError = validationError
 	case *KeyEvent:
 		row.ValidationError = validationError
-	case *Report2Status:
+	case *MouseReport:
 		row.ValidationError = validationError
 	case *ShortReport:
 		row.ValidationError = validationError
@@ -138,7 +145,7 @@ func ParseReport(data []byte) any {
 func parseReportLenient(b []byte) any {
 	if len(b) < 19 {
 		if len(b) >= 8 && b[0] == 0x02 {
-			return parseReport2(b)
+			return parseMouseReport(b)
 		}
 		if len(b) >= 13 && b[0] == 0x04 {
 			return parseKeyEvent(b)
@@ -148,7 +155,7 @@ func parseReportLenient(b []byte) any {
 
 	switch b[0] {
 	case 0x02:
-		return parseReport2(b)
+		return parseMouseReport(b)
 	case 0x03:
 		return parseTelemetry(b)
 	case 0x04:
@@ -158,21 +165,25 @@ func parseReportLenient(b []byte) any {
 	}
 }
 
-func parseReport2(b []byte) *Report2Status {
-	end := min(len(b), 8)
-	allZero := (b[1] & 0x1f) == 0
-	for _, v := range b[2:end] {
+func parseMouseReport(b []byte) *MouseReport {
+	neutral := (b[1] & 0x1f) == 0
+	for _, v := range b[2:8] {
 		if v != 0 {
-			allZero = false
+			neutral = false
 			break
 		}
 	}
-	return &Report2Status{
-		Type:     "report2_status",
-		ReportID: b[0],
-		Byte1Raw: b[1],
-		AllZero:  allZero,
-		RawHex:   hex.EncodeToString(b[:end]),
+	return &MouseReport{
+		Type:          "mouse",
+		ReportID:      b[0],
+		ButtonsRaw:    b[1],
+		PrimaryButton: b[1]&1 != 0,
+		X:             signedI16LE(b, 2),
+		Y:             signedI16LE(b, 4),
+		Wheel:         int8(b[6]),
+		Pan:           int8(b[7]),
+		Neutral:       neutral,
+		RawHex:        hex.EncodeToString(b[:8]),
 	}
 }
 

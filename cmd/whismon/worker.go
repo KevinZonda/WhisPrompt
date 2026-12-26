@@ -216,7 +216,7 @@ func (w *deviceWorker) run() {
 					w.emit(workerEvent{kind: "key", key: row})
 				case *protocol.TelemetryEvent:
 					w.emit(workerEvent{kind: "telemetry", telemetry: row})
-				case *protocol.Report2Status:
+				case *protocol.MouseReport:
 					w.emit(workerEvent{kind: "raw", rawHex: row.RawHex})
 				}
 			}

@@ -107,7 +107,7 @@ func cmdStatus(args []string) error {
 	start := time.Now()
 	telemetry := map[string]any{}
 	keyEvents := 0
-	report2 := 0
+	mouseReports := 0
 	for time.Since(start) < seconds(*secs) {
 		event, err := readEvent(dev)
 		if err != nil {
@@ -122,17 +122,17 @@ func cmdStatus(args []string) error {
 			}
 		case *protocol.KeyEvent:
 			keyEvents++
-		case *protocol.Report2Status:
-			report2++
+		case *protocol.MouseReport:
+			mouseReports++
 		}
 		time.Sleep(time.Millisecond)
 	}
 	emit(map[string]any{
-		"type":             "status",
-		"seconds":          *secs,
-		"telemetry":        telemetry,
-		"key_events":       keyEvents,
-		"report2_statuses": report2,
+		"type":          "status",
+		"seconds":       *secs,
+		"telemetry":     telemetry,
+		"key_events":    keyEvents,
+		"mouse_reports": mouseReports,
 	})
 	return nil
 }

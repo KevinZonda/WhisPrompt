@@ -12,7 +12,7 @@ DG-01 是 USB composite device：
 |---|---|---|
 | MI_00 | CDC ACM serial，常见为 COM8，115200 8N1 | 文本诊断/管理命令 |
 | MI_02 | HID，含 keyboard、mouse、vendor-defined collections | 遥测、按键事件、厂商命令 |
-| MI_03 | USB Audio Class 2.0 microphone，名称 `WhisPrompt Microphone` | 标准 UAC 音频输入；不是私有协议 |
+| MI_03 | USB Audio Class microphone，名称 `WhisPrompt Microphone` | 标准 UAC 音频输入；不是私有协议；UAC1/UAC2 版本仍待 USB descriptor 确认 |
 
 USB ID：`VID_303A&PID_8001`。示例序列号已脱敏：`DONGLE-XXXXXXXXXXXX`。
 
@@ -241,13 +241,49 @@ Windows 不允许普通用户态进程直接读取系统 mouse collection；替�
 
 - 注册 usage page `0x01`、usage `0x02`；
 - 用设备路径中的 `VID_303A&PID_8001` 过滤 DG-01；
-- `RI_MOUSE_WHEEL` 的 signed wheel delta 通常为 `+120`（上滚）/`-120`（下滚）。
+- `RI_MOUSE_WHEEL` 的 signed wheel delta 通常为 `+120`（上滚）/`-120`（下滚）；这是 Windows 主机侧缩放后的值。HID wire-level report 2 中观察到的是每格 `+5`/`-5`，见 §4.5。
 
 实现注意：隐藏或零尺寸监听窗口对真实硬件输入不可靠；当前 GUI 改为 subclass 可见 Tk 窗口并使用 `RIDEV_INPUTSINK` 接收 `WM_INPUT`。合成输入可用于验证解析器，但其设备句柄为空，不能用来验证 DG-01 设备过滤。
 
-### 4.5 输入报告 0x02：8 字节状态帧
+### 4.5 输入报告 0x02：标准 mouse/touchpad 帧
 
-反汇编钉死：report 2 是 **8 字节**帧。校验规则：byte1 掩码 0x1f 位必须为 0；bytes 2..7 全零为干净帧。客户端解析为一个布尔量（全零标志）。用途待确认，可能是 dongle 侧心跳/就绪指示。
+**重要更正（2026-12-26）**：早期版本把 report 2 误写成了“dongle 状态帧”。第三方 Linux hidraw 捕获（[DavidJBarnes/whisprompt-ai-linux](https://github.com/DavidJBarnes/whisprompt-ai-linux)）证明，report 2 是 DG-01 HID mouse collection 的**标准鼠标/触摸板输入报告**。Linux `hidraw` 会把同一 HID interface 的 keyboard/mouse/vendor report IDs 混在一起暴露，因此可以直接看到它；Windows 则把 mouse collection 交给系统鼠标栈，见 §4.4.1。
+
+帧长为 **8 字节（含 report ID）**：
+
+```text
+byte 0      HID report ID = 0x02
+byte 1      buttons bitfield；bit0 已验证为 primary/touchpad tap，低 5 位可能按普通鼠标 button bits 解释
+bytes 2..3  little-endian signed i16 relative X
+bytes 4..5  little-endian signed i16 relative Y
+byte 6      signed i8 vertical wheel
+byte 7      signed i8 horizontal wheel / pan
+```
+
+已观察例子：
+
+```text
+02 00 f7 ff 03 00 00 00   x=-9, y=+3 的触摸板相对移动
+02 00 00 00 00 00 05 00   wheel=+5
+02 00 00 00 00 00 fb 00   wheel=-5
+02 01 00 00 00 00 00 00   primary/tap button down
+02 00 00 00 00 00 00 00   buttons released / no motion
+```
+
+触摸板行为（第三方捕获证据）：relative X/Y 事件约 50 Hz；触摸板 tap 表现为 button bit0。滚轮 wire-level 单位为每格 `+5`/`-5`；不要把它和 Windows Raw Input 中常见的 `±120` 混为一谈。
+
+反汇编中看到的 report2 “all-zero” 布尔量应理解为 **neutral/no-input 检测**：`(byte1 & 0x1f)==0` 且 bytes 2..7 全零。它不是帧合法性条件；非零 X/Y/wheel/pan 是正常的鼠标输入，不是 malformed report。byte1 低 5 位以外 bit 的含义仍未验证。
+
+### 4.6 麦克风行为（第三方实测 + 本地日志佐证）
+
+DG-01 的麦克风是普通 USB Audio 输入设备，不经过 vendor HID protocol。第三方 Linux 实测（`whisprompt-ai-linux`）给出以下行为；本地 dongle log mirror 中的 `AUDIO ... pcm_fps` 周期日志与“音频流会启动/停止”的行为一致，但具体采样格式仍应以 USB descriptor/音频栈枚举为准：
+
+- 初始输出是精确数字静音（全零 PCM）。
+- 第一次 report4 kind5（gesture/contact start）后，麦克风无需主机命令即打开；这也解释了语音客户端可以把 kind5 当作约 0.4 s preroll 的起点。
+- 麦克风打开后会保持 live，而不是在松开按键时立即关闭。
+- 流启动后的前约 1 秒可能带明显 transient；语音识别客户端应丢弃或容忍这一段。
+- 第三方 PipeWire 实测格式为 **16 kHz, signed 16-bit little-endian, stereo**，且左右声道内容相同（`L==R`）；实际处理时可混成 mono。
+- 对方文档称接口为 UAC1；我们早期笔记曾写 UAC2.0。两个说法都还没有本地 USB descriptor 证据，当前应标记为 **unknown**，只确认它是标准 UAC microphone。
 
 ## 5. 官方客户端初始化写包（已钉死，2026-12-25 修正）
 

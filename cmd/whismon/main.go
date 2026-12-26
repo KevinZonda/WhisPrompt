@@ -294,7 +294,7 @@ func (a *monitorApp) applyEvent(ev workerEvent) {
 		t := ev.telemetry
 		a.updateTelemetry(t)
 	case "raw":
-		// report2 status frames are frequent; log sparingly
+		// mouse reports can be frequent; log sparingly
 	}
 }
 

@@ -116,33 +116,40 @@ def open_vendor_hid() -> hid.device:
     return dev
 
 
+def _signed8(value: int) -> int:
+    return value - 256 if value >= 128 else value
+
+
+def _parse_mouse_report(b: bytes) -> dict:
+    # Report ID 2 is the standard mouse/touchpad collection, not a vendor
+    # status frame. Wire format: buttons, x/i16le, y/i16le, wheel/i8, pan/i8.
+    return {
+        "type": "mouse",
+        "report_id": b[0],
+        "buttons_raw": b[1],
+        "primary_button": bool(b[1] & 1),
+        "x": int.from_bytes(b[2:4], "little", signed=True),
+        "y": int.from_bytes(b[4:6], "little", signed=True),
+        "wheel": _signed8(b[6]),
+        "pan": _signed8(b[7]),
+        "neutral": (b[1] & 0x1F) == 0 and all(x == 0 for x in b[2:8]),
+        "raw_hex": b[:8].hex(),
+    }
+
+
 def parse_report(data: bytes | list[int]) -> Optional[TelemetryEvent | KeyEvent | dict]:
     b = bytes(data)
     if len(b) < 19:
-        # The client validator accepts report 2 as an 8-byte frame and report 4
-        # key events in both 13-byte and 19-byte frames.
+        # The client validator accepts mouse report 2 as an 8-byte frame and
+        # report 4 key events in both 13-byte and 19-byte frames.
         if len(b) >= 8 and b[0] == 0x02:
-            return {
-                "type": "report2_status",
-                "report_id": b[0],
-                # Validator facts: byte1 masked with 0x1f must be zero for the
-                # all-clear flag; bytes 2..7 are zero in a clean frame.
-                "byte1_raw": b[1],
-                "all_zero": all(x == 0 for x in b[2:8]),
-                "raw_hex": b[:8].hex(),
-            }
+            return _parse_mouse_report(b)
         if len(b) >= 13 and b[0] == 0x04:
             return _parse_key_event(b)
         return {"type": "short_report", "raw_hex": b.hex()}
     report_id, version = b[0], b[1]
     if report_id == 0x02:
-        return {
-            "type": "report2_status",
-            "report_id": report_id,
-            "byte1_raw": b[1],
-            "all_zero": all(x == 0 for x in b[2:8]),
-            "raw_hex": b[:8].hex(),
-        }
+        return _parse_mouse_report(b)
     if report_id == 0x03:
         event_type = b[2]
         payload = b[8:13]

@@ -91,13 +91,23 @@ func TestParseShortKeyEvent(t *testing.T) {
 	}
 }
 
-func TestParseReport2(t *testing.T) {
-	parsed, ok := ParseReport(mustHex(t, "0200000000000000")).(*Report2Status)
+func TestParseMouseReport(t *testing.T) {
+	parsed, ok := ParseReport(mustHex(t, "0200000000000000")).(*MouseReport)
 	if !ok {
 		t.Fatalf("unexpected type %T", parsed)
 	}
-	if !parsed.AllZero || parsed.Byte1Raw != 0 {
-		t.Fatalf("wrong report2: %#v", parsed)
+	if !parsed.Neutral || parsed.ButtonsRaw != 0 || parsed.X != 0 || parsed.Y != 0 || parsed.Wheel != 0 || parsed.Pan != 0 {
+		t.Fatalf("wrong neutral mouse report: %#v", parsed)
+	}
+
+	moving := ParseReport(mustHex(t, "0200f7ff03000000")).(*MouseReport)
+	if moving.X != -9 || moving.Y != 3 || moving.Neutral {
+		t.Fatalf("wrong moving mouse report: %#v", moving)
+	}
+
+	wheel := ParseReport(mustHex(t, "020000000000fb00")).(*MouseReport)
+	if wheel.Wheel != -5 || wheel.Neutral {
+		t.Fatalf("wrong wheel mouse report: %#v", wheel)
 	}
 }
 
@@ -157,9 +167,10 @@ func TestValidationErrors(t *testing.T) {
 		t.Fatalf("kind4 with flags=1 should be valid: %s", parsed.ValidationError)
 	}
 
-	report2Dirty := mustHex(t, "0201000000000000")
-	if parsed := ParseReport(report2Dirty).(*Report2Status); parsed.AllZero {
-		t.Fatal("report2 byte1 mask bit should affect all_zero")
+	mouseButtonDown := mustHex(t, "0201000000000000")
+	parsedMouse := ParseReport(mouseButtonDown).(*MouseReport)
+	if !parsedMouse.PrimaryButton || parsedMouse.Neutral {
+		t.Fatalf("mouse button down should be non-neutral: %#v", parsedMouse)
 	}
 }
 
