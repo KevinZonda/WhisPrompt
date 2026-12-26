@@ -8,6 +8,7 @@ package main
 // short clicks emit no release event, so engaging earlier would stick keys.
 
 import (
+	"strings"
 	"encoding/json"
 	"fmt"
 	"os"
@@ -117,4 +118,69 @@ func reloadIfChanged(path string, last time.Time) (*Config, time.Time, error) {
 		return nil, st.ModTime(), err
 	}
 	return cfg, st.ModTime(), nil
+}
+
+// --- settings-UI serialization helpers ---
+
+// actionToParams renders an action's editable parameter string.
+func actionToParams(a *Action) string {
+	if a == nil {
+		return ""
+	}
+	switch a.Type {
+	case ActionKeystroke, ActionHoldKey:
+		out := ""
+		for i, k := range a.Keys {
+			if i > 0 {
+				out += "+"
+			}
+			out += k
+		}
+		return out
+	case ActionText:
+		return a.Text
+	case ActionLaunch:
+		return a.Cmd
+	case ActionMedia:
+		return a.Action
+	}
+	return ""
+}
+
+// paramsToAction builds an action from a type name and raw parameter string.
+// Key chords accept "ctrl+shift+v" or "ctrl, shift, v" separators.
+func paramsToAction(typ string, params string) (*Action, error) {
+	a := &Action{Type: ActionType(typ)}
+	switch a.Type {
+	case ActionKeystroke, ActionHoldKey:
+		fields := strings.FieldsFunc(params, func(r rune) bool { return r == '+' || r == ',' })
+		for _, f := range fields {
+			f = strings.TrimSpace(f)
+			if f != "" {
+				a.Keys = append(a.Keys, f)
+			}
+		}
+	case ActionText:
+		a.Text = params
+	case ActionLaunch:
+		a.Cmd = params
+	case ActionMedia:
+		a.Action = strings.TrimSpace(params)
+	case "":
+		return nil, nil
+	default:
+		return nil, fmt.Errorf("unknown action type %q", typ)
+	}
+	if err := validateAction(a); err != nil {
+		return nil, err
+	}
+	return a, nil
+}
+
+func saveConfig(path string, cfg *Config) error {
+	raw, err := json.MarshalIndent(cfg, "", "  ")
+	if err != nil {
+		return err
+	}
+	return os.WriteFile(path, append(raw, '\n'), 0644)
 }

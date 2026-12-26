@@ -83,6 +83,12 @@ func runTray(paused *atomic.Bool, statusCh <-chan string, stopCh chan struct{}, 
 		t.updateTooltip()
 	})
 
+	settingsAction := walk.NewAction()
+	settingsAction.SetText("Settings...")
+	settingsAction.Triggered().Attach(func() {
+		openSettings(cfgPath)
+	})
+
 	openCfgAction = walk.NewAction()
 	openCfgAction.SetText("Open config")
 	openCfgAction.Triggered().Attach(func() {
@@ -101,6 +107,7 @@ func runTray(paused *atomic.Bool, statusCh <-chan string, stopCh chan struct{}, 
 	})
 
 	menu := ni.ContextMenu()
+	menu.Actions().Add(settingsAction)
 	menu.Actions().Add(pauseAction)
 	menu.Actions().Add(openCfgAction)
 	menu.Actions().Add(walk.NewSeparatorAction())
