@@ -14,14 +14,16 @@ Working/proven:
 - Vendor HID key-event report parser
 - HID output-report framing and Feature-report reply framing
 - HID keepalive renewal command capture
+- Controlled-experiment key-event kind semantics for single/double/long press
 - One hardware-validated independent capture of physical button events after replaying the captured initialization transcript
+- Go `wpctl` implementation of the core HID/serial protocol
+- Experimental Go `whismon` native Windows monitor GUI
 
 Experimental/incomplete:
 
-- Initialization and key-event activation are not yet reliably repeatable.
+- Initialization depends on the handheld RF link being awake; `daemon` is a proof of concept, not yet a stable replacement client.
 - The exact operation/resource/selector enum semantics are only partly decoded.
-- Key event kinds `1/3/4/5` are not fully decoded.
-- `daemon` is a proof of concept, not yet a stable replacement client.
+- Raw Input wheel integration is in the experimental `whismon` GUI, not the headless `wpctl` CLI.
 
 Read [`PROTOCOL.md`](PROTOCOL.md) before using or modifying the code. It separates confirmed facts from inference and unknowns.
 
@@ -65,9 +67,34 @@ python whisprompt_gui.py
 
 The GUI shows battery/link/IMU telemetry, physical button state cards, HID keepalive replies, serial command responses, and a scrolling raw event log. It can also replay the experimental initialization sequence. On Windows it subclasses the visible Tk window for Raw Input, so DG-01 scroll-wheel rotation is displayed as `scroll ↑` / `scroll ↓` without interfering with wheel-click state.
 
+## Go implementation
+
+Build the headless CLI:
+
+```bash
+go build -o wpctl.exe ./cmd/wpctl
+```
+
+Useful commands:
+
+```bash
+./wpctl.exe status --seconds 2
+./wpctl.exe listen --seconds 5
+./wpctl.exe serial STATUS --port COM8
+./wpctl.exe keepalive --sequence 30000
+./wpctl.exe replay-init --base-sequence 30000
+./wpctl.exe daemon --seconds 60 --serial-port COM8
+```
+
+The reusable `protocol` package implements report 2/3/4 parsing, the official input-frame validation constraints, feature-reply validation, initialization writes, HID keepalive renewal, and CDC serial exchange. `protocol/protocol_test.go` contains byte-level regression tests derived from hardware captures.
+
 ## Repository contents
 
-- `whisprompt_proto.py` — main protocol proof of concept
+- `whisprompt_proto.py` — main Python protocol proof of concept
+- `protocol/` — reusable Go protocol package
+- `cmd/wpctl/` — headless Go CLI for status/listen/serial/init/keepalive/daemon operations
+- `cmd/whismon/` — experimental walk-based Go Windows monitor GUI
+- `go.mod` / `go.sum` — Go module definition
 - `whisprompt_gui.py` — Tkinter telemetry, button-state, wheel, and event-log monitor
 - `raw_input_win32.py` — ctypes Windows Raw Input helper used for DG-01 mouse-wheel events
 - `PROTOCOL.md` — detailed reverse-engineering notes and byte layouts
