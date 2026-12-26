@@ -8,6 +8,8 @@ package main
 // (both want the lease); close it first. whismon remains the debug/monitor UI.
 
 import (
+	"os/exec"
+	"path/filepath"
 	"errors"
 	"flag"
 	"fmt"
@@ -35,6 +37,7 @@ func main() {
 	var paused atomic.Bool
 	statusCh := make(chan string, 8)
 	stopCh := make(chan struct{})
+	debugCh := make(chan struct{}, 1)
 
 	go deviceLoop(deviceArgs{
 		configPath:   *configPath,
@@ -45,13 +48,14 @@ func main() {
 		paused:       &paused,
 		statusCh:     statusCh,
 		stopCh:       stopCh,
+		debugCh:      debugCh,
 	})
 
 	if *noTray {
 		headlessWait(stopCh)
 		return
 	}
-	runTray(&paused, statusCh, stopCh, *configPath)
+	runTray(&paused, statusCh, stopCh, debugCh, *configPath)
 }
 
 type deviceArgs struct {
@@ -63,6 +67,7 @@ type deviceArgs struct {
 	paused       *atomic.Bool
 	statusCh     chan<- string
 	stopCh       chan struct{}
+	debugCh      chan struct{} // tray requests a whismon debug handoff
 }
 
 func (a deviceArgs) status(msg string) {
@@ -97,33 +102,48 @@ func deviceLoop(a deviceArgs) {
 		}
 	}
 
-	dev, err := protocol.OpenVendorHID()
-	if err != nil {
-		logf("HID open: %v", err)
-		a.status("HID open failed")
-		return
-	}
-	seq := a.baseSeq
-	seq, err = protocol.InitializeDevice(dev, seq, nil, nil)
-	if err != nil {
-		logf("initialization: %v", err)
-		a.status("init failed")
-		dev.Close()
-		return
-	}
-	// validated path: initialize and listen on separate handles
-	dev.Close()
-	dev, err = protocol.OpenVendorHID()
-	if err != nil {
-		logf("HID reopen: %v", err)
-		a.status("HID reopen failed")
-		return
-	}
-	defer dev.Close()
 	defer exec0.releaseAll()
-	logf("initialized; listening (seq=%d)", seq)
-	a.status("initialized")
 
+	for { // session loop: re-entered after each whismon debug handoff
+		dev, err := protocol.OpenVendorHID()
+		if err != nil {
+			logf("HID open: %v (retrying in 5s)", err)
+			a.status("HID open failed")
+			select {
+			case <-a.stopCh:
+				return
+			case <-time.After(5 * time.Second):
+				continue
+			}
+		}
+		seq := a.baseSeq
+		seq, err = protocol.InitializeDevice(dev, seq, nil, nil)
+		if err != nil {
+			logf("initialization: %v", err)
+			a.status("init failed")
+			dev.Close()
+			return
+		}
+		// validated path: initialize and listen on separate handles
+		dev.Close()
+		dev, err = protocol.OpenVendorHID()
+		if err != nil {
+			logf("HID reopen: %v", err)
+			a.status("HID reopen failed")
+			return
+		}
+		logf("initialized; listening (seq=%d)", seq)
+		a.status("initialized")
+
+		if a.runSession(dev, eng, seq, a.configPath, cfgTime, exec0) {
+			return // stop requested
+		}
+		// debug handoff requested: device closed inside runSession
+	}
+}
+
+// runSession owns the listen/renew loop until stop (true) or debug handoff (false).
+func (a deviceArgs) runSession(dev *hid.Device, eng *engine, seq int, configPath string, cfgTime time.Time, exec0 *winExecutor) bool {
 	buf := make([]byte, 64)
 	nextRenew := time.Now().Add(time.Duration(a.renewSeconds * float64(time.Second)))
 	nextConfigCheck := time.Now().Add(2 * time.Second)
@@ -133,16 +153,23 @@ func deviceLoop(a deviceArgs) {
 	for {
 		select {
 		case <-a.stopCh:
-			return
+			exec0.releaseAll()
+			dev.Close()
+			return true
+		case <-a.debugCh:
+			exec0.releaseAll()
+			dev.Close() // release before whismon grabs the device
+			a.runWhismon()
+			return false
 		default:
 		}
 		now := time.Now()
 
 		if !now.Before(nextRenew) {
-			var reply protocol.KeepaliveReply
-			seq, reply, err = protocol.RenewKeepalive(dev, seq)
-			if err != nil {
-				logf("lease renewal failed: %v", err)
+			nseq, reply, rerr := protocol.RenewKeepalive(dev, seq)
+			seq = nseq
+			if rerr != nil {
+				logf("lease renewal failed: %v", rerr)
 			} else if reply.Active == 0 {
 				logf("lease reported inactive (remaining=%dms)", reply.RemainingMS)
 			}
@@ -198,4 +225,53 @@ func firstLine(s string) string {
 		}
 	}
 	return s
+}
+
+// runWhismon launches the debug GUI and blocks until it exits.
+// The device is already released by the caller; the session loop reinitializes
+// when this returns.
+func (a deviceArgs) runWhismon() {
+	path := locateWhismon()
+	if path == "" {
+		logf("whismon.exe not found (looked beside whiskey.exe and in cwd)")
+		a.status("whismon not found")
+		return
+	}
+	logf("handing device to whismon: %s", path)
+	a.status("whismon debug active")
+	cmd := exec.Command(path)
+	if err := cmd.Start(); err != nil {
+		logf("whismon launch: %v", err)
+		a.status("whismon launch failed")
+		return
+	}
+	done := make(chan error, 1)
+	go func() { done <- cmd.Wait() }()
+	select {
+	case err := <-done:
+		if err != nil {
+			logf("whismon exited: %v", err)
+		}
+	case <-a.stopCh:
+		_ = cmd.Process.Kill()
+		<-done
+	}
+	logf("whismon closed; reinitializing")
+	a.status("resuming")
+}
+
+func locateWhismon() string {
+	var candidates []string
+	if exe, err := os.Executable(); err == nil {
+		candidates = append(candidates, filepath.Join(filepath.Dir(exe), "whismon.exe"))
+	}
+	if cwd, err := os.Getwd(); err == nil {
+		candidates = append(candidates, filepath.Join(cwd, "whismon.exe"))
+	}
+	for _, c := range candidates {
+		if st, err := os.Stat(c); err == nil && !st.IsDir() {
+			return c
+		}
+	}
+	return ""
 }

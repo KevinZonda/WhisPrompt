@@ -41,7 +41,7 @@ func (t *trayUI) updateTooltip() {
 	_ = t.ni.SetToolTip("whiskey — DG-01 remap " + state)
 }
 
-func runTray(paused *atomic.Bool, statusCh <-chan string, stopCh chan struct{}, cfgPath string) {
+func runTray(paused *atomic.Bool, statusCh <-chan string, stopCh chan struct{}, debugCh chan<- struct{}, cfgPath string) {
 	t := &trayUI{paused: paused, statusCh: statusCh, stopCh: stopCh, cfgPath: cfgPath}
 
 	var pauseAction, openCfgAction, quitAction *walk.Action
@@ -106,9 +106,19 @@ func runTray(paused *atomic.Bool, statusCh <-chan string, stopCh chan struct{}, 
 		t.mw.Synchronize(func() { walk.App().Exit(0) })
 	})
 
+	debugAction := walk.NewAction()
+	debugAction.SetText("Open whismon (debug)")
+	debugAction.Triggered().Attach(func() {
+		select {
+		case debugCh <- struct{}{}:
+		default: // handoff already pending
+		}
+	})
+
 	menu := ni.ContextMenu()
 	menu.Actions().Add(settingsAction)
 	menu.Actions().Add(pauseAction)
+	menu.Actions().Add(debugAction)
 	menu.Actions().Add(openCfgAction)
 	menu.Actions().Add(walk.NewSeparatorAction())
 	menu.Actions().Add(quitAction)
