@@ -66,6 +66,8 @@ func main() {
 	defer app.brushReleased.Dispose()
 	defer app.brushEvent.Dispose()
 
+	tp := newTouchPanel()
+
 	cardDefs := []struct {
 		source int
 		name   string
@@ -123,8 +125,8 @@ func main() {
 	if err := (MainWindow{
 		AssignTo: &app.mw,
 		Title:    "WhisPrompt DG-01 Monitor (Go)",
-		Size:     Size{Width: 980, Height: 680},
-		MinSize:  Size{Width: 860, Height: 560},
+		Size:     Size{Width: 980, Height: 880},
+		MinSize:  Size{Width: 860, Height: 740},
 		Layout:   VBox{},
 		Children: []Widget{
 			GroupBox{
@@ -172,12 +174,22 @@ func main() {
 					PushButton{Text: "Save log", OnClicked: app.saveLog},
 				},
 			},
-			TextEdit{
-				AssignTo: &app.log,
-				ReadOnly: true,
-				VScroll:  true,
-				HScroll:  true,
-				Font:     Font{Family: "Consolas", PointSize: 9},
+			Composite{
+				Layout: HBox{MarginsZero: true},
+				Children: []Widget{
+					GroupBox{
+						Title:    "Touchpad / 触摸板",
+						Layout:   HBox{},
+						Children: []Widget{tp.widgetDef()},
+					},
+					TextEdit{
+						AssignTo: &app.log,
+						ReadOnly: true,
+						VScroll:  true,
+						HScroll:  true,
+						Font:     Font{Family: "Consolas", PointSize: 9},
+					},
+				},
 			},
 		},
 	}).Create(); err != nil {
@@ -193,7 +205,10 @@ func main() {
 	err = app.hook.install(
 		uintptr(app.mw.Handle()),
 		func(ev rawMouseEvent) {
-			if ev.IsDG01 && ev.Wheel {
+			if !ev.IsDG01 {
+				return
+			}
+			if ev.Wheel {
 				dir := "up"
 				if ev.Delta < 0 {
 					dir = "down"
@@ -202,6 +217,10 @@ func main() {
 				if card := app.cardBySrc[3]; card != nil {
 					app.postCardEvent(card, "wheel "+dir)
 				}
+				tp.onWheel(dir)
+			} else {
+				// movement or button transitions (wheel events carry no motion)
+				tp.onMouseEvent(ev)
 			}
 		},
 		func(e error) {
