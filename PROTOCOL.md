@@ -120,8 +120,11 @@ bytes 9..   payload
 - byte7 status 合法范围 **0..8**（枚举；校验器 `cmp byte7, 9; jae error`）。
   实测观察：0=成功；1=操作不支持（op4/5/6 即返回 1）；2/3=payload 格式错误的不同类别。
 - byte8 length **必须 ≤ 9**，即 payload 最多 9 字节。
+- **byte9（payload 首字节 source）必须 ≤ 2**（2026-12-26 反编译新钉，错误名 `reply_source`）。
 - payload 之后的 padding 字节**必须全零**，否则 reply_padding 校验错误。
-- 回复头 bytes 1..6 必须与请求一致（version/op/resource/selector/sequence 回显），内部枚举按 0-based 存储、线上为 1-based。
+- 回复头 bytes 1..6 必须与请求一致（version/op/resource/selector/sequence 回显），内部枚举按 0-based 存储、线上为 1-based（反编译可见逐字节 +1 转换）。
+- 校验器错误名为穷举式字符串常量：`reply_header`/`reply_status`/`reply_length`/`reply_source`/`reply_padding`（与 exe 字符串 blob 一一对应）。
+- 客户端按 **19 字节**（10 头 + 9 payload）读取 feature reply。
 
 注意：部分初始化命令是异步的，匹配回复可能延迟出现，甚至没有即时匹配回复。不能把所有初始化写包当作严格同步 RPC。
 
@@ -159,13 +162,13 @@ bytes 17..18 event-specific/tail bytes; not CRC16 for common CRC variants
 
 反汇编钉死的帧校验约束：byte1 必须=2，byte3（declared length）必须=5，**byte7 与 byte9 必须为 0**（byte9 即 payload p1，是保留字节）。
 
-Payload 目前只部分解码：
+**Payload 语义已由 pyghidra 定点反编译钉死**（2026-12-26，输入校验器内含完整逐字节解析）。注意 payload 布局实际是：p0=byte8 是子类型/格式判别字节，p2=byte10、p3=byte11、p4=byte12 为数据，**bytes 13-16 是 u32le 无线序列，bytes 17-18 是 signed i16 且 -1 (0xffff) 为"无效/不可用"哨兵——不是 CRC**（这解释了为何任何 CRC 变体都不匹配）。
 
-- battery `p3` 是原始百分比样值，例如 `0x57`=87、`0x62`=98。
-- battery `p2` 在样本中为 0/3，可能是状态/flags。
-- battery `p4` 可能是充电/raw flag。
-- link `p2` 常在活动无线流中为 1，在停滞/离线样本中为 0，但曾出现与 serial `connected=1` 不一致，因此不能单独当作权威连接状态。
-- link `p4` 是链路质量/RSSI-like raw value，缩放未知。
+逐类型解码（byte2=type，byte4=subtype 参与分派）：
+
+- **battery (type 0x08)**：byte10=状态 flags ≤3（bit0/bit1 各提取为布尔），**byte11=电量百分比**（校验 ≤100），byte12=充电标志（≤1，==1 为真）。i16 尾值另有有效位提取。
+- **link (type 0x09) subtype 1**：**byte10=链路状态布尔**（≤1），**byte11=链路质量 0-4 等级**（校验 ≤4，不是 raw RSSI），byte12 原样保留。subtype 2 是另一帧形：byte10∈{1,2}，bytes11-18 全零，输出一个 u16（由 byte5/byte6 拼成）+布尔。
+- **imu (type 0x01)**：subtype=1 时 byte10∈{0,1} 为方向/朝向布尔，其余字节全零；subtype=5 时 byte10 为单字节值；subtype=6 是富样本帧：byte8 须=9，bytes13-16 的 u32 非零，byte10 须=1，bytes17-18 的 u16 会被 ×100 缩放（疑似采样率/时间基准）。
 
 `wireless_sequence` 在活动链路中递增；如果冻结且 tail 异常，通常表示无线流停滞或主机端状态不可靠。
 
@@ -362,10 +365,16 @@ daemon 当前做了这些事：
 
 1. operation/resource/selector 的完整枚举语义。二进制字符串暗示存在 `keymap wheel touchpad motor display` 资源和 `read write execute` 动词（op1/2/3 与 read/write/execute 的对应关系为强推断），但除 keymap 外的资源 byte 映射未证明。
 2. keymap 写 payload 的字节级语义（`00 02 00 <btn> <mode>` 中 byte0/byte1 的确切含义；sel3/sel4 写 payload 的取值编码）。
-3. report 3/4 尾部 bytes 17..18。常见 CRC16 变体不匹配；实测为小整数（7/8/9/15/17/18 等）或 0，疑似无线链路元数据（重传计数类），与手势语义无关。
-4. reply status 枚举 1..8 各自的确切名称（实测：1=操作不支持，2/3=payload 格式错误的不同类别）。
-5. link payload 的准确 RSSI/quality scaling。
-6. 手持机 ↔ dongle 私有无线链路帧格式。替代 PC 客户端通常不需要它。
+3. reply status 枚举 1..8 各自的确切名称（实测：1=操作不支持，2/3=payload 格式错误的不同类别）。
+4. 手持机 ↔ dongle 私有无线链路帧格式。替代 PC 客户端通常不需要它。
+5. report 4 按键帧尾部 i16 的具体含义（已知是 signed i16、-1 为无效哨兵，疑似无线链路度量）。
+
+### 已解决（2026-12-26，pyghidra 定点反编译）
+
+- ~~report 3/4 尾部 CRC 之谜~~：不是 CRC，是 signed i16 带 -1 无效哨兵。
+- ~~link payload scaling~~：不是 raw RSSI，是 0-4 整数等级 + byte10 链路布尔。
+- ~~battery payload~~：byte11=百分比、byte12=充电标志、byte10=状态位。
+- reply payload byte9（source）合法值 ≤2。
 
 ## 10. 逆向方法论备注（2026-12-25）
 
