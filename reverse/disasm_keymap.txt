@@ -1,0 +1,152 @@
+func 14144ae10 size 703
+  14144ae10: sub        rsp, 0x68
+  14144ae14: movzx      eax, byte ptr [rcx]
+  14144ae17: lea        r8, [rip + 0x1eb355e] ; -> 1432fe37c
+  14144ae1e: movsxd     rax, dword ptr [r8 + rax*4]
+  14144ae22: add        rax, r8
+  14144ae25: jmp        rax
+  14144ae27: inc        rcx
+  14144ae2a: mov        qword ptr [rsp + 0x28], rcx
+  14144ae2f: lea        rax, [rsp + 0x28]
+  14144ae34: mov        qword ptr [rsp + 0x30], rax
+  14144ae39: lea        rax, [rip - 0xc5d650] ; -> 1407ed7f0
+  14144ae40: mov        qword ptr [rsp + 0x38], rax
+  14144ae45: lea        rax, [rip + 0x1eb1887] ; -> 1432fc6d3
+  14144ae4c: mov        qword ptr [rsp + 0x40], rax
+  14144ae51: lea        rax, [rip + 0x1512978] ; -> 14295d7d0
+  14144ae58: mov        qword ptr [rsp + 0x48], rax
+  14144ae5d: mov        rcx, qword ptr [rdx]
+  14144ae60: mov        rdx, qword ptr [rdx + 8]
+  14144ae64: lea        r8, [rip + 0x1eb1869] ; -> 1432fc6d4
+  14144ae6b: lea        r9, [rsp + 0x30]
+  14144ae70: call       0x14295ffc0
+  14144ae75: nop        
+  14144ae76: add        rsp, 0x68
+  14144ae7a: ret        
+  14144ae7b: inc        rcx
+  14144ae7e: mov        qword ptr [rsp + 0x28], rcx
+  14144ae83: lea        rax, [rsp + 0x28]
+  14144ae88: mov        qword ptr [rsp + 0x30], rax
+  14144ae8d: lea        rax, [rip - 0xc5d6a4] ; -> 1407ed7f0
+  14144ae94: mov        qword ptr [rsp + 0x38], rax
+  14144ae99: lea        rax, [rip + 0x1ea3092] ; -> 1432edf32
+  14144aea0: mov        qword ptr [rsp + 0x40], rax
+  14144aea5: lea        rax, [rip + 0x1512924] ; -> 14295d7d0
+  14144aeac: mov        qword ptr [rsp + 0x48], rax
+  14144aeb1: lea        rcx, [rip + 0x1eb18ad] ; -> 1432fc765
+  14144aeb8: mov        qword ptr [rsp + 0x50], rcx
+  14144aebd: mov        qword ptr [rsp + 0x58], rax
+  14144aec2: mov        rcx, qword ptr [rdx]
+  14144aec5: mov        rdx, qword ptr [rdx + 8]
+  14144aec9: lea        r8, [rip + 0x1eb1896] ; -> 1432fc766
+  14144aed0: lea        r9, [rsp + 0x30]
+  14144aed5: call       0x14295ffc0
+  14144aeda: nop        
+  14144aedb: add        rsp, 0x68
+  14144aedf: ret        
+  14144aee0: add        rcx, 2
+  14144aee4: mov        qword ptr [rsp + 0x28], rcx
+  14144aee9: lea        rax, [rsp + 0x28]
+  14144aeee: mov        qword ptr [rsp + 0x30], rax
+  14144aef3: lea        rax, [rip - 0xc5d6ba] ; -> 1407ed840
+  14144aefa: mov        qword ptr [rsp + 0x38], rax
+  14144aeff: lea        rax, [rip + 0x1ea3150] ; -> 1432ee056
+  14144af06: mov        qword ptr [rsp + 0x40], rax
+  14144af0b: lea        rax, [rip + 0x1512b7e] ; -> 14295da90
+  14144af12: mov        qword ptr [rsp + 0x48], rax
+  14144af17: lea        rcx, [rip + 0x1eb17f8] ; -> 1432fc716
+  14144af1e: mov        qword ptr [rsp + 0x50], rcx
+  14144af23: mov        qword ptr [rsp + 0x58], rax
+  14144af28: mov        rcx, qword ptr [rdx]
+  14144af2b: mov        rdx, qword ptr [rdx + 8]
+  14144af2f: lea        r8, [rip + 0x1eb17e2] ; -> 1432fc718
+  14144af36: lea        r9, [rsp + 0x30]
+  14144af3b: call       0x14295ffc0
+  14144af40: nop        
+  14144af41: add        rsp, 0x68
+  14144af45: ret        
+  14144af46: inc        rcx
+  14144af49: mov        qword ptr [rsp + 0x28], rcx
+  14144af4e: lea        rax, [rsp + 0x28]
+  14144af53: mov        qword ptr [rsp + 0x30], rax
+  14144af58: lea        rax, [rip - 0xc5d76f] ; -> 1407ed7f0
+  14144af5f: mov        qword ptr [rsp + 0x38], rax
+  14144af64: lea        rax, [rip + 0x1ea2fc7] ; -> 1432edf32
+  14144af6b: mov        qword ptr [rsp + 0x40], rax
+  14144af70: lea        rax, [rip + 0x1512859] ; -> 14295d7d0
+  14144af77: mov        qword ptr [rsp + 0x48], rax
+  14144af7c: lea        rcx, [rip + 0x1eb17ba] ; -> 1432fc73d
+  14144af83: mov        qword ptr [rsp + 0x50], rcx
+  14144af88: mov        qword ptr [rsp + 0x58], rax
+  14144af8d: mov        rcx, qword ptr [rdx]
+  14144af90: mov        rdx, qword ptr [rdx + 8]
+  14144af94: lea        r8, [rip + 0x1eb17a3] ; -> 1432fc73e
+  14144af9b: lea        r9, [rsp + 0x30]
+  14144afa0: call       0x14295ffc0
+  14144afa5: nop        
+  14144afa6: add        rsp, 0x68
+  14144afaa: ret        
+  14144afab: mov        rcx, qword ptr [rdx]
+  14144afae: mov        rax, qword ptr [rdx + 8]
+  14144afb2: mov        rax, qword ptr [rax + 0x18]
+  14144afb6: lea        rdx, [rip + 0x1eb1816] ; -> 1432fc7d3 "keymap reply is for another button or mode"
+  14144afbd: mov        r8d, 0x2a
+  14144afc3: add        rsp, 0x68
+  14144afc7: jmp        rax
+  14144afca: add        rcx, 8
+  14144afce: mov        qword ptr [rsp + 0x28], rcx
+  14144afd3: lea        rax, [rsp + 0x28]
+  14144afd8: mov        qword ptr [rsp + 0x30], rax
+  14144afdd: lea        rax, [rip - 0xc5d824] ; -> 1407ed7c0
+  14144afe4: mov        qword ptr [rsp + 0x38], rax
+  14144afe9: lea        rax, [rip + 0x1eb1700] ; -> 1432fc6f0
+  14144aff0: mov        qword ptr [rsp + 0x40], rax
+  14144aff5: lea        rax, [rip + 0x1512c14] ; -> 14295dc10 "UVWH"
+  14144affc: mov        qword ptr [rsp + 0x48], rax
+  14144b001: mov        rcx, qword ptr [rdx]
+  14144b004: mov        rdx, qword ptr [rdx + 8]
+  14144b008: lea        r8, [rip + 0x1eb16e9] ; -> 1432fc6f8
+  14144b00f: lea        r9, [rsp + 0x30]
+  14144b014: call       0x14295ffc0
+  14144b019: nop        
+  14144b01a: add        rsp, 0x68
+  14144b01e: ret        
+  14144b01f: lea        rax, [rcx + 8]
+  14144b023: mov        qword ptr [rsp + 0x60], rax
+  14144b028: add        rcx, 0x10
+  14144b02c: mov        qword ptr [rsp + 0x28], rcx
+  14144b031: lea        rax, [rsp + 0x28]
+  14144b036: mov        qword ptr [rsp + 0x30], rax
+  14144b03b: lea        rax, [rip - 0xc5d882] ; -> 1407ed7c0
+  14144b042: mov        qword ptr [rsp + 0x38], rax
+  14144b047: lea        rcx, [rsp + 0x60]
+  14144b04c: mov        qword ptr [rsp + 0x40], rcx
+  14144b051: mov        qword ptr [rsp + 0x48], rax
+  14144b056: mov        rcx, qword ptr [rdx]
+  14144b059: mov        rdx, qword ptr [rdx + 8]
+  14144b05d: lea        r8, [rip + 0x1eb1723] ; -> 1432fc787
+  14144b064: lea        r9, [rsp + 0x30]
+  14144b069: call       0x14295ffc0
+  14144b06e: nop        
+  14144b06f: add        rsp, 0x68
+  14144b073: ret        
+  14144b074: lea        rax, [rcx + 8]
+  14144b078: mov        qword ptr [rsp + 0x60], rax
+  14144b07d: inc        rcx
+  14144b080: mov        qword ptr [rsp + 0x28], rcx
+  14144b085: lea        rax, [rsp + 0x60]
+  14144b08a: mov        qword ptr [rsp + 0x30], rax
+  14144b08f: lea        rax, [rip - 0xc5d886] ; -> 1407ed810
+  14144b096: mov        qword ptr [rsp + 0x38], rax
+  14144b09b: lea        rax, [rsp + 0x28]
+  14144b0a0: mov        qword ptr [rsp + 0x40], rax
+  14144b0a5: lea        rax, [rip - 0xc5d2fc] ; -> 1407eddb0
+  14144b0ac: mov        qword ptr [rsp + 0x48], rax
+  14144b0b1: mov        rcx, qword ptr [rdx]
+  14144b0b4: mov        rdx, qword ptr [rdx + 8]
+  14144b0b8: lea        r8, [rip + 0x1eb16f1] ; -> 1432fc7b0
+  14144b0bf: lea        r9, [rsp + 0x30]
+  14144b0c4: call       0x14295ffc0
+  14144b0c9: nop        
+  14144b0ca: add        rsp, 0x68
+  14144b0ce: ret        
