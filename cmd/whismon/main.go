@@ -99,8 +99,8 @@ func main() {
 	teleFields := []struct{ key, label string }{
 		{"battery", "Battery"},
 		{"charging", "Charging raw"},
-		{"link", "Link flags"},
-		{"metric", "Link metric"},
+		{"link", "Link active"},
+		{"metric", "Link quality"},
 		{"imu", "IMU raw"},
 		{"wireless", "Wireless seq"},
 	}
@@ -392,10 +392,10 @@ func (a *monitorApp) updateTelemetry(t *protocol.TelemetryEvent) {
 		}
 	case 0x09:
 		if v, ok := d["link_active_raw"].(int); ok {
-			set("link", fmt.Sprintf("%d", v))
+			set("link", fmt.Sprintf("active=%d", v))
 		}
 		if v, ok := d["link_quality"].(int); ok {
-			set("metric", fmt.Sprintf("%d", v))
+			set("metric", fmt.Sprintf("%d/4", v))
 		}
 	case 0x01:
 		if v, ok := d["imu_direction_raw"].(int); ok {

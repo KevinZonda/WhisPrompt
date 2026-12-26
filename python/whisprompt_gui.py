@@ -280,8 +280,8 @@ class WhisPromptGUI(tk.Tk):
         telemetry_fields = [
             ("battery", "Battery"),
             ("charging", "Charging raw"),
-            ("link", "Link flags"),
-            ("metric", "Link metric raw"),
+            ("link", "Link active"),
+            ("metric", "Link quality"),
             ("imu", "IMU raw"),
             ("wireless", "Wireless seq"),
         ]
@@ -455,15 +455,17 @@ class WhisPromptGUI(tk.Tk):
                 self.telemetry_signatures["battery"] = signature
                 self.append_log(f"{row.get('host_time')} TELEMETRY battery percent={percent} charging_raw={charging}", "telemetry")
         elif name == "link":
-            connected = decoded.get('connected_flag_raw', '—')
-            link_state = decoded.get('link_state_raw', '—')
-            self.telemetry_vars["link"].set(f"p2={connected} p3={link_state}")
-            self.telemetry_vars["metric"].set(str(decoded.get("link_metric_raw", "—")))
+            active = decoded.get('link_active_raw', '—')
+            quality = decoded.get('link_quality', '—')
+            byte12 = decoded.get('link_byte12_raw', '—')
+            quality_text = f"{quality}/4" if isinstance(quality, int) else "—"
+            self.telemetry_vars["link"].set(f"active={active}")
+            self.telemetry_vars["metric"].set(quality_text)
             self.telemetry_vars["wireless"].set(str(row.get("wireless_sequence", "—")))
-            signature = (connected, link_state)
+            signature = (active, quality)
             if self.telemetry_signatures.get("link") != signature:
                 self.telemetry_signatures["link"] = signature
-                self.append_log(f"{row.get('host_time')} TELEMETRY link p2={connected} p3={link_state} metric={decoded.get('link_metric_raw', '—')}", "telemetry")
+                self.append_log(f"{row.get('host_time')} TELEMETRY link active={active} quality={quality_text} byte12={byte12}", "telemetry")
         elif name == "imu_direction":
             imu_state = decoded.get('imu_state_raw', '—')
             self.telemetry_vars["imu"].set(str(imu_state))

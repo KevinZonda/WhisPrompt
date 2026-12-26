@@ -163,12 +163,18 @@ def parse_report(data: bytes | list[int]) -> Optional[TelemetryEvent | KeyEvent 
                 "charging_flag_raw": payload[4],
             })
         elif event_type == 0x09:
-            decoded.update({
-                "connected_flag_raw": payload[2],
-                "link_state_raw": payload[3],
-                "link_metric_raw": payload[4],
-                "link_metric_signed": payload[4] - 256 if payload[4] >= 128 else payload[4],
-            })
+            if b[4] == 2:
+                decoded.update({
+                    "link_subtype2_u16": b[5] | (b[6] << 8),
+                    "link_subtype2_code": payload[2],
+                })
+            else:
+                decoded.update({
+                    "link_active": payload[2] == 1,
+                    "link_active_raw": payload[2],
+                    "link_quality": payload[3],
+                    "link_byte12_raw": payload[4],
+                })
         elif event_type == 0x01:
             decoded.update({
                 "imu_state_raw": payload[2],
